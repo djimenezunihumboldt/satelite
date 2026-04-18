@@ -1,0 +1,3142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SATCOM-X1 | Simulador 3D Profesional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* NO external fonts — works 100% offline desde file:// */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cy:#00E5FF;--am:#FFB800;--gr:#00FF88;--rd:#FF3B5C;
+  --bg:#020913;--card:rgba(3,12,26,0.96);
+  --t1:#E8F4FF;--t2:#7BBAD4;--t3:#1A3448;
+  --border:rgba(0,229,255,0.14);
+  --mono:'Share Tech Mono','Courier New',Courier,monospace;
+  --sans:'Inter','Segoe UI',Arial,sans-serif;
+}
+html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--t1);font-family:var(--mono)}
+
+/* ─── LAYOUT ─── */
+#app{display:flex;height:100vh}
+#c3d-wrap{flex:1;position:relative;min-width:0}
+#c3d{width:100%;height:100%;display:block}
+#sidebar{width:360px;min-width:360px;background:var(--card);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+
+/* ─── SIDEBAR HEADER ─── */
+.sb-hdr{padding:10px 14px;border-bottom:1px solid var(--border);background:rgba(0,229,255,0.025);flex-shrink:0}
+.sb-title{font-size:10px;letter-spacing:.18em;color:var(--cy);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.live{width:7px;height:7px;border-radius:50%;background:var(--gr);box-shadow:0 0 8px var(--gr);animation:blink 1.6s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes pulse{0%{opacity:0;transform:scale(0.8)}50%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+.sb-sub{font-size:9px;color:var(--t2);letter-spacing:.08em;margin-top:3px}
+
+/* ─── MODE TABS ─── */
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--border);flex-shrink:0}
+.tab{flex:1;padding:9px 4px;font-size:8px;letter-spacing:.08em;cursor:pointer;color:var(--t2);border-bottom:2px solid transparent;background:transparent;font-family:var(--mono);text-transform:uppercase;transition:all .2s;text-align:center;min-width:60px}
+.tab:hover{color:var(--t1)}
+.tab.on{color:var(--cy);border-bottom-color:var(--cy);background:rgba(0,229,255,0.03)}
+
+/* ─── STEP CARD ─── */
+.step-card{padding:11px 14px;border-bottom:1px solid var(--border);flex-shrink:0;background:rgba(0,229,255,0.018)}
+.sc-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:7px}
+.sc-n{font-size:34px;font-weight:700;color:var(--cy);line-height:1;min-width:42px;font-family:var(--sans)}
+.sc-i{flex:1;min-width:0}
+.sc-lbl{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px;font-family:var(--sans)}
+.sc-t{font-size:9px;color:var(--am);letter-spacing:.1em}
+.sc-desc{font-size:10px;color:#9DCCDF;line-height:1.65;margin-bottom:8px;font-family:var(--sans);font-weight:400}
+.sc-tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{padding:3px 8px;font-size:8px;border:1px solid rgba(0,229,255,0.2);color:var(--cy);background:rgba(0,229,255,0.055);border-radius:2px}
+.sc-prog{height:2px;background:rgba(0,229,255,0.08);border-radius:1px;margin-top:8px}
+.sc-prog-f{height:100%;background:var(--cy);border-radius:1px;transition:width .5s;box-shadow:0 0 5px var(--cy)}
+
+/* ─── TIMELINE ─── */
+#tl{flex:1;overflow-y:auto;padding:3px 0}
+.tli{display:flex;cursor:pointer;position:relative;transition:background .18s}
+.tli:hover{background:rgba(0,229,255,0.025)}
+.tli-line{position:absolute;left:26px;top:26px;width:1px;bottom:0;background:rgba(0,229,255,0.07)}
+.tli-dc{width:52px;display:flex;flex-direction:column;align-items:center;padding-top:8px;flex-shrink:0;z-index:1;position:relative}
+.dot{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--t2);background:var(--bg);transition:all .3s}
+.tli.done .dot{background:var(--gr);border-color:var(--gr);box-shadow:0 0 7px rgba(0,255,136,.5)}
+.tli.act .dot{background:var(--cy);border-color:var(--cy);box-shadow:0 0 14px rgba(0,229,255,.8);animation:dpulse 1.4s infinite}
+@keyframes dpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+.tli-t{font-size:8px;color:var(--t2);margin-top:3px;letter-spacing:.04em;white-space:nowrap;text-align:center}
+.tli.act .tli-t{color:var(--cy)}
+.tli.done .tli-t{color:rgba(0,255,136,.8)}
+.tli-b{padding:6px 12px 10px 0;flex:1;min-width:0}
+.tli-n{font-size:10px;font-weight:700;color:var(--t2);margin-bottom:2px;font-family:var(--sans);transition:color .25s}
+.tli.act .tli-n{color:var(--cy)}
+.tli.done .tli-n{color:rgba(0,255,136,.9)}
+.tli-m{font-size:8.5px;color:rgba(100,170,200,.75);display:none;font-family:var(--sans);line-height:1.4}
+.tli.act .tli-m,.tli.done .tli-m{display:block}
+
+/* ─── CONTROLS ─── */
+.ctrl{padding:10px 14px;border-top:1px solid var(--border);flex-shrink:0;background:rgba(0,0,0,.15)}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.btn{padding:6px 14px;font-size:9px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:all .2s;font-family:var(--mono);border:1px solid}
+.b-am{border-color:var(--am);color:var(--am);background:rgba(255,184,0,.07)}
+.b-am:hover{background:rgba(255,184,0,.2)}
+.b-cy{border-color:var(--cy);color:var(--cy);background:rgba(0,229,255,.07)}
+.b-cy:hover{background:rgba(0,229,255,.2)}
+.b-rd{border-color:var(--rd);color:var(--rd);background:rgba(255,59,92,.07)}
+.b-rd:hover{background:rgba(255,59,92,.2)}
+.b-gr{border-color:var(--gr);color:var(--gr);background:rgba(0,255,136,.07)}
+.b-sm{padding:4px 9px;font-size:8px}
+.spd-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:9px;color:var(--t2)}
+.hint{display:flex;align-items:center;gap:4px;font-size:8px;color:var(--t2);padding:6px;background:rgba(0,229,255,.05);border-radius:2px;margin-bottom:8px;letter-spacing:.04em}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:2px;background:rgba(0,229,255,.15);border-radius:1px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:11px;height:11px;border-radius:50%;background:var(--cy);cursor:pointer;box-shadow:0 0 6px rgba(0,229,255,.5)}
+.tg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.tg-item{background:rgba(0,0,0,.3);border:1px solid rgba(0,229,255,.07);border-radius:2px;padding:5px 7px}
+.tg-l{font-size:8px;color:var(--t2);letter-spacing:.08em;text-transform:uppercase}
+.tg-v{font-size:13px;color:var(--cy);line-height:1.1;margin-top:1px}
+.tg-u{font-size:8px;color:var(--t2)}
+
+/* ─── HUD OVERLAYS ─── */
+#hud{position:absolute;top:12px;left:12px;z-index:20;pointer-events:none;display:flex;flex-direction:column;gap:8px}
+.hud-box{background:rgba(2,9,19,.88);border:1px solid rgba(0,229,255,.15);border-radius:3px;padding:8px 12px;backdrop-filter:blur(2px)}
+#hud-cd{font-size:26px;color:var(--am);letter-spacing:.1em;text-shadow:0 0 18px rgba(255,184,0,.4);line-height:1}
+#hud-ph{font-size:9px;color:var(--cy);letter-spacing:.2em;margin-top:3px;text-transform:uppercase}
+#hud-st{font-size:8.5px;color:#9DCCDF;margin-top:2px}
+.hud-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.hm{text-align:center}
+.hm-l{font-size:7.5px;color:var(--t2);letter-spacing:.1em;text-transform:uppercase}
+.hm-v{font-size:17px;color:var(--cy);line-height:1.1}
+.hm-u{font-size:7.5px;color:var(--t2)}
+
+/* ─── PHASE BAR ─── */
+#pbar{position:absolute;bottom:0;left:0;right:0;height:3px;background:rgba(0,229,255,.06);z-index:20;pointer-events:none}
+#pfill{height:100%;background:linear-gradient(90deg,var(--cy),var(--am));box-shadow:0 0 8px var(--cy);transition:width .4s linear;width:0}
+
+/* ─── COUNTDOWN OVERLAY ─── */
+#countdown-overlay{position:absolute;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;z-index:30;background:rgba(2,9,19,0.5);pointer-events:none}
+#countdown-number{font-size:120px;font-weight:900;color:var(--am);font-family:var(--sans);text-shadow:0 0 60px rgba(255,184,0,0.6),0 0 120px rgba(255,184,0,0.3);opacity:0;transform:scale(2);transition:all 0.3s ease-out}
+#countdown-number.show{opacity:1;transform:scale(1)}
+#countdown-number.hide{opacity:0;transform:scale(0.5)}
+
+/* ─── THROTTLE INDICATOR ─── */
+#throttle-bar{position:absolute;right:12px;bottom:40px;width:18px;height:120px;background:rgba(0,0,0,0.5);border:1px solid rgba(0,229,255,0.15);border-radius:3px;z-index:20;pointer-events:none;overflow:hidden;display:none}
+#throttle-fill{position:absolute;bottom:0;width:100%;background:linear-gradient(to top,#FF4400,#FFAA00,#00FF88);border-radius:0 0 2px 2px;transition:height 0.3s}
+#throttle-label{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:8px;color:var(--t2);letter-spacing:0.1em;white-space:nowrap}
+
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--t3)}
+
+/* ════════════════════════════════════
+   MODULE OVERLAYS — SHARED
+   ════════════════════════════════════ */
+.mod-overlay{position:absolute;inset:0;z-index:25;background:rgba(2,9,19,0.97);overflow-y:auto;overflow-x:hidden;padding:14px;display:none;flex-direction:column;gap:12px}
+.mod-overlay.show{display:flex}
+.mod-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(0,229,255,0.05);border:1px solid rgba(0,229,255,0.18);border-radius:3px;flex-shrink:0}
+.mod-title{font-size:11px;letter-spacing:.18em;color:var(--cy);text-transform:uppercase;font-weight:600}
+.mod-close{font-size:9px;letter-spacing:.1em;color:var(--t2);cursor:pointer;padding:5px 12px;border:1px solid rgba(0,229,255,0.2);border-radius:2px;background:transparent;font-family:var(--mono);transition:all .2s}
+.mod-close:hover{color:var(--cy);border-color:var(--cy);background:rgba(0,229,255,0.06)}
+
+/* ─── MODULE PANELS ─── */
+.m-panel{background:rgba(4,14,30,0.95);border:1px solid rgba(0,229,255,0.14);border-radius:3px;overflow:hidden}
+.m-panel-hdr{padding:9px 14px;border-bottom:1px solid rgba(0,229,255,0.1);background:rgba(0,229,255,0.03);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.m-panel-hdr-txt{font-size:10px;letter-spacing:.15em;color:var(--cy);text-transform:uppercase;font-weight:600}
+.m-panel-body{padding:14px}
+
+/* ─── ANATOMY ─── */
+#sat-view{width:100%;cursor:default}
+.sat-part{cursor:pointer;transition:all .25s}
+.sat-part:hover .part-fill{filter:brightness(1.6);stroke-width:1.2}
+.sat-part.selected .part-fill{filter:brightness(2) drop-shadow(0 0 6px var(--cy));stroke-width:1.5}
+.part-card{background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.2);border-radius:3px;padding:14px}
+.part-name{font-family:var(--sans);font-size:16px;font-weight:700;color:var(--cy);margin-bottom:5px}
+.part-code{font-size:9px;color:var(--t2);letter-spacing:.15em;margin-bottom:12px}
+.part-desc{font-size:12px;color:#C0DFF0;line-height:1.75;margin-bottom:12px;font-family:var(--sans);font-weight:400}
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.spec-item{padding:7px 10px;background:rgba(0,0,0,0.35);border:1px solid rgba(0,229,255,0.09);border-radius:2px}
+.spec-lbl{font-size:8.5px;color:var(--t2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
+.spec-val{font-size:11px;color:var(--cy);font-weight:500}
+.m-two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.m-three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.m-metric{padding:10px 12px;background:rgba(0,0,0,0.3);border:1px solid rgba(0,229,255,0.09);border-radius:2px;text-align:center}
+.m-metric-lbl{font-size:8.5px;color:var(--t2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.m-metric-val{font-size:20px;color:var(--cy);line-height:1}
+.m-metric-unit{font-size:9px;color:var(--t2);margin-top:2px}
+
+/* ─── NETWORK CANVAS ─── */
+#net-canvas{display:block;width:100%;border-radius:2px}
+
+/* ─── TELEMETRY PANEL ─── */
+#panel-telemetria{padding:12px;overflow-y:auto;flex:1;display:none;flex-direction:column;gap:10px}
+.tel-item{margin-bottom:4px}
+.tel-lbl{font-size:9px;color:var(--t2);letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px;display:flex;justify-content:space-between}
+.tel-val-row{display:flex;align-items:baseline;gap:8px}
+.tel-val{font-size:22px;font-weight:400;color:var(--cy);line-height:1}
+.tel-unit{font-size:9px;color:var(--t2)}
+.mini-chart{height:30px;width:100%;margin-top:5px;position:relative;overflow:hidden}
+.mini-chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.sbar-mod{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:9px}
+.sbar-mod-lbl{flex:0 0 54px;color:var(--t2);font-size:9px;letter-spacing:.06em}
+.sbar-mod-trk{flex:1;height:3px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden}
+.sbar-mod-fill{height:100%;border-radius:2px;transition:width 1.2s ease}
+.sbar-mod-val{min-width:36px;text-align:right;color:var(--gr);font-size:9px;font-weight:600}
+.live-dot-mod{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gr);box-shadow:0 0 8px var(--gr);animation:blink 1.6s infinite}
+
+/* ─── SUBSISTEMAS ─── */
+.subsys-bar{display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(0,0,0,0.2);border-radius:2px;margin-bottom:6px}
+.subsys-lbl{flex:0 0 160px;font-size:10px;color:var(--t1);font-family:var(--sans)}
+.subsys-trk{flex:1;height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden}
+.subsys-fill{height:100%;border-radius:2px;transition:width 1.2s ease}
+.subsys-val{min-width:38px;text-align:right;font-size:10px;font-weight:700}
+.asm-step{display:flex;gap:10px;padding:8px 10px;border-radius:2px;border:1px solid transparent;margin-bottom:5px;transition:all .3s;background:rgba(0,0,0,0.2)}
+.asm-step.done{border-color:rgba(0,255,136,0.2);background:rgba(0,255,136,0.03)}
+.asm-step.active{border-color:rgba(0,229,255,0.3);background:rgba(0,229,255,0.05)}
+.asm-num{width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;color:var(--t2);margin-top:1px}
+.asm-num.done{border-color:var(--gr);color:var(--gr)}
+.asm-num.active{border-color:var(--cy);color:var(--cy)}
+.asm-title{font-size:11px;color:var(--t1);font-family:var(--sans);font-weight:600;margin-bottom:2px}
+.asm-detail{font-size:9.5px;color:var(--t2);font-family:var(--sans)}
+
+/* ─── LINK BUDGET ─── */
+.lb-tbl{width:100%;border-collapse:collapse}
+.lb-tbl th{font-size:9px;letter-spacing:.12em;color:var(--t2);text-align:left;padding:6px 8px;border-bottom:1px solid rgba(0,229,255,0.12);text-transform:uppercase}
+.lb-tbl td{padding:7px 8px;border-bottom:1px solid rgba(0,229,255,0.05);font-size:10.5px}
+.lb-tbl td:first-child{color:#B0D0E0;font-family:var(--sans)}
+.lb-tbl td:nth-child(2){text-align:right;color:var(--t2);font-size:9px}
+.lb-tbl td:last-child{text-align:right;color:var(--t1);font-weight:500}
+.lb-tbl tr.total td{color:var(--cy);font-size:12px;border-top:1px solid rgba(0,229,255,0.18);font-weight:700}
+.lb-tbl tr:hover td{background:rgba(0,229,255,0.025)}
+.badge-freq{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:2px;font-size:9.5px;font-weight:600;letter-spacing:.05em}
+
+/* ─── INFORME ─── */
+.informe-body{font-family:var(--sans);font-size:12.5px;color:#C0DFF0;line-height:1.8}
+.informe-body strong{color:var(--t1);font-weight:600}
+.informe-body span.hi{color:var(--cy)}
+.sec-badge{font-size:8px;padding:3px 10px;border-radius:2px;font-weight:600;letter-spacing:.08em}
+.resultado-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:2px;margin-bottom:5px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ 3D CANVAS ══ -->
+<div id="c3d-wrap">
+  <canvas id="c3d"></canvas>
+
+  <!-- TOP-LEFT HUD -->
+  <div id="hud">
+    <div class="hud-box">
+      <div id="hud-cd">T − 05:00</div>
+      <div id="hud-ph">PRE-LANZAMIENTO</div>
+      <div id="hud-st">En espera — verificación final de sistemas</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-metrics">
+        <div class="hm"><div class="hm-l">ALTITUD</div><div class="hm-v" id="hm-a">0</div><div class="hm-u">km</div></div>
+        <div class="hm"><div class="hm-l">VELOCIDAD</div><div class="hm-v" id="hm-v">0.00</div><div class="hm-u">km/s</div></div>
+        <div class="hm"><div class="hm-l">ACEL.</div><div class="hm-v" id="hm-g">0.0</div><div class="hm-u">g</div></div>
+        <div class="hm"><div class="hm-l">PROPEL.</div><div class="hm-v" id="hm-p">100%</div><div class="hm-u">rest.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL DE CRÉDITOS Y UNIVERSIDAD -->
+  <div id="credits-panel" style="position:absolute; bottom:30px; left:30px; background:rgba(2,9,19,0.85); border:1px solid rgba(0,229,255,0.4); padding:15px; border-radius:8px; z-index:25; color:var(--t1); font-size:12px; font-family:var(--sans); pointer-events:none; box-shadow:0 0 20px rgba(0,229,255,0.1); backdrop-filter:blur(4px); transition: opacity 0.5s ease; opacity: 1;">
+    <h3 style="color:var(--cy); margin:0 0 12px 0; font-size:14px; text-transform:uppercase; letter-spacing:0.08em; border-bottom:1px solid rgba(0,229,255,0.2); padding-bottom:6px;">Universidad Alejandro de Humboldt</h3>
+    <div style="margin-bottom:6px;">Hecho por el alumno: <span style="color:var(--t2); font-weight:bold;">Daniel Jiménez</span></div>
+    <div style="margin-bottom:6px;">Materia: <span style="color:var(--t2);">Teleproceso</span></div>
+    <div>Profesor: <span style="color:var(--t2);">Ángel Pérez</span></div>
+  </div>
+
+  <!-- COUNTDOWN OVERLAY -->
+  <div id="countdown-overlay"><div id="countdown-number"></div></div>
+
+  <!-- THROTTLE INDICATOR -->
+  <div id="throttle-bar">
+    <div id="throttle-label">THROTTLE</div>
+    <div id="throttle-fill" style="height:100%"></div>
+  </div>
+
+  <!-- BOTTOM PROGRESS BAR -->
+  <div id="pbar"><div id="pfill"></div></div>
+
+  <!-- ══ OVERLAY: ANATOMÍA DEL SATÉLITE ══ -->
+  <div id="overlay-anatomy" class="mod-overlay">
+    <div class="mod-header">
+      <span class="mod-title">◈ Anatomía del Satélite — SATCOM-X1</span>
+      <button class="mod-close" onclick="closeOverlay()">✕ CERRAR</button>
+    </div>
+    <div class="m-two-col" style="gap:14px;flex:1">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="m-panel">
+          <div class="m-panel-hdr">
+            <span class="m-panel-hdr-txt">◈ Diagrama técnico — SATCOM-X1</span>
+            <span style="font-size:7px;color:var(--t2)">CLICK EN CADA COMPONENTE</span>
+          </div>
+          <div style="padding:8px;background:rgba(1,6,16,0.8)">
+<svg id="sat-view" viewBox="0 0 600 480" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <radialGradient id="earth-g" cx="40%" cy="35%"><stop offset="0%" stop-color="#1A5EB8"/><stop offset="60%" stop-color="#0D3A8A"/><stop offset="100%" stop-color="#071E55"/></radialGradient>
+  <radialGradient id="glow-g" cx="50%" cy="50%"><stop offset="0%" stop-color="rgba(0,229,255,0.25)"/><stop offset="100%" stop-color="rgba(0,0,0,0)"/></radialGradient>
+  <filter id="glow-f"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="solar-p" x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#1A3A8A"/><rect x="0" y="0" width="7" height="3.5" fill="#1E4AB0" stroke="#0A2060" stroke-width="0.3"/><rect x="0" y="4.5" width="7" height="3" fill="#1E4AB0" stroke="#0A2060" stroke-width="0.3"/></pattern>
+  <pattern id="mli-p" x="0" y="0" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#C8A820"/><rect width="2" height="2" fill="#B09010"/><rect x="2" y="2" width="2" height="2" fill="#B09010"/></pattern>
+</defs>
+<rect width="600" height="480" fill="rgba(1,5,14,0.9)"/>
+<g stroke="rgba(0,229,255,0.04)" stroke-width="0.5"><line x1="0" y1="80" x2="600" y2="80"/><line x1="0" y1="160" x2="600" y2="160"/><line x1="0" y1="240" x2="600" y2="240"/><line x1="0" y1="320" x2="600" y2="320"/><line x1="0" y1="400" x2="600" y2="400"/><line x1="100" y1="0" x2="100" y2="480"/><line x1="200" y1="0" x2="200" y2="480"/><line x1="300" y1="0" x2="300" y2="480"/><line x1="400" y1="0" x2="400" y2="480"/><line x1="500" y1="0" x2="500" y2="480"/></g>
+<!-- SOLAR PANEL LEFT -->
+<g class="sat-part" id="sp-left" onclick="selectPart('solar-panel')"><rect class="part-fill" x="22" y="175" width="150" height="90" rx="2" fill="url(#solar-p)" stroke="#3060C0" stroke-width="0.8"/><line x1="22" y1="220" x2="172" y2="220" stroke="#0A2060" stroke-width="0.4"/><line x1="72" y1="175" x2="72" y2="265" stroke="#0A2060" stroke-width="0.4"/><line x1="122" y1="175" x2="122" y2="265" stroke="#0A2060" stroke-width="0.4"/><rect x="168" y="215" width="6" height="10" rx="1" fill="#556688" stroke="#334466" stroke-width="0.5"/><text x="97" y="258" text-anchor="middle" font-family="'Courier New',monospace" font-size="7" fill="#6090FF">PANEL SOLAR — Sa</text></g>
+<!-- SOLAR PANEL RIGHT -->
+<g class="sat-part" id="sp-right" onclick="selectPart('solar-panel')"><rect class="part-fill" x="428" y="175" width="150" height="90" rx="2" fill="url(#solar-p)" stroke="#3060C0" stroke-width="0.8"/><line x1="428" y1="220" x2="578" y2="220" stroke="#0A2060" stroke-width="0.4"/><line x1="478" y1="175" x2="478" y2="265" stroke="#0A2060" stroke-width="0.4"/><line x1="528" y1="175" x2="528" y2="265" stroke="#0A2060" stroke-width="0.4"/><rect x="426" y="215" width="6" height="10" rx="1" fill="#556688" stroke="#334466" stroke-width="0.5"/><text x="503" y="258" text-anchor="middle" font-family="'Courier New',monospace" font-size="7" fill="#6090FF">PANEL SOLAR — Sb</text></g>
+<!-- PANEL ARMS -->
+<rect x="174" y="217" width="26" height="6" fill="#334455" stroke="#223344" stroke-width="0.5"/>
+<rect x="400" y="217" width="26" height="6" fill="#334455" stroke="#223344" stroke-width="0.5"/>
+<!-- MAIN BUS -->
+<g class="sat-part" id="sp-bus" onclick="selectPart('main-bus')"><rect class="part-fill" x="200" y="150" width="200" height="180" rx="3" fill="#1A2A3F" stroke="#224466" stroke-width="1"/><rect x="205" y="155" width="190" height="170" rx="2" fill="none" stroke="rgba(0,229,255,0.06)" stroke-width="0.5"/><line x1="200" y1="220" x2="400" y2="220" stroke="rgba(0,229,255,0.07)" stroke-width="0.5"/><line x1="200" y1="260" x2="400" y2="260" stroke="rgba(0,229,255,0.07)" stroke-width="0.5"/><line x1="300" y1="150" x2="300" y2="330" stroke="rgba(0,229,255,0.07)" stroke-width="0.5"/><text x="300" y="244" text-anchor="middle" font-family="'Courier New',monospace" font-size="8" fill="rgba(0,229,255,0.4)" letter-spacing="2">BUS CENTRAL</text></g>
+<!-- MLI BLANKET -->
+<g class="sat-part" id="sp-mli" onclick="selectPart('mli')"><rect class="part-fill" x="200" y="150" width="200" height="10" rx="1" fill="url(#mli-p)" stroke="#A08020" stroke-width="0.5" opacity="0.9"/><rect class="part-fill" x="200" y="320" width="200" height="10" rx="1" fill="url(#mli-p)" stroke="#A08020" stroke-width="0.5" opacity="0.9"/><rect class="part-fill" x="200" y="150" width="10" height="180" rx="1" fill="url(#mli-p)" stroke="#A08020" stroke-width="0.5" opacity="0.9"/><rect class="part-fill" x="390" y="150" width="10" height="180" rx="1" fill="url(#mli-p)" stroke="#A08020" stroke-width="0.5" opacity="0.9"/></g>
+<!-- PARABOLIC ANTENNA -->
+<g class="sat-part" id="sp-antenna" onclick="selectPart('antenna')"><ellipse cx="300" cy="112" rx="60" ry="14" fill="none" stroke="#778899" stroke-width="0.5"/><path class="part-fill" d="M240 112 Q270 70 300 68 Q330 70 360 112" fill="#A0B8C8" stroke="#6688AA" stroke-width="0.8"/><path d="M250 108 Q275 78 300 76 Q325 78 350 108" fill="none" stroke="#556677" stroke-width="0.4"/><path d="M260 107 Q280 82 300 80 Q320 82 340 107" fill="none" stroke="#556677" stroke-width="0.3"/><line x1="300" y1="68" x2="300" y2="150" stroke="#557799" stroke-width="1.2"/><circle cx="300" cy="70" r="5" fill="#3A5A7A" stroke="#5588AA" stroke-width="0.8"/><line x1="300" y1="70" x2="270" y2="110" stroke="#445566" stroke-width="0.5"/><line x1="300" y1="70" x2="330" y2="110" stroke="#445566" stroke-width="0.5"/><text x="300" y="63" text-anchor="middle" font-family="'Courier New',monospace" font-size="7" fill="#88AABB">ANT-Ku/Ka 2.4m</text></g>
+<!-- TT&C ANTENNA -->
+<g class="sat-part" id="sp-ttc" onclick="selectPart('ttc')"><line class="part-fill" x1="230" y1="150" x2="230" y2="128" stroke="#44CC88" stroke-width="2.5" stroke-linecap="round"/><circle cx="230" cy="125" r="5" fill="#1A6640" stroke="#44CC88" stroke-width="1"/><circle cx="230" cy="125" r="9" fill="none" stroke="rgba(68,204,136,0.3)" stroke-width="0.8"/><circle cx="230" cy="125" r="14" fill="none" stroke="rgba(68,204,136,0.15)" stroke-width="0.5"/><text x="222" y="118" text-anchor="middle" font-family="'Courier New',monospace" font-size="6" fill="#44CC88">TT&amp;C</text></g>
+<!-- OBC -->
+<g class="sat-part" id="sp-obc" onclick="selectPart('obc')"><rect class="part-fill" x="216" y="168" width="60" height="40" rx="2" fill="#1A3050" stroke="#305080" stroke-width="0.8"/><rect x="220" y="172" width="52" height="32" rx="1" fill="#0A1E38" stroke="#204060" stroke-width="0.4"/><line x1="220" y1="182" x2="272" y2="182" stroke="#204060" stroke-width="0.4"/><line x1="220" y1="192" x2="272" y2="192" stroke="#204060" stroke-width="0.4"/><rect x="224" y="176" width="8" height="4" rx="0.5" fill="#305090"/><rect x="236" y="176" width="8" height="4" rx="0.5" fill="#305090"/><rect x="248" y="176" width="8" height="4" rx="0.5" fill="#305090"/><rect x="224" y="186" width="4" height="4" rx="0.5" fill="#00CC66"/><text x="246" y="204" text-anchor="middle" font-family="'Courier New',monospace" font-size="6.5" fill="#88BBDD">OBC</text></g>
+<!-- ADCS -->
+<g class="sat-part" id="sp-adcs" onclick="selectPart('adcs')"><rect class="part-fill" x="225" y="222" width="55" height="52" rx="2" fill="#1E2838" stroke="#3A4A5A" stroke-width="0.8"/><circle cx="252" cy="244" r="14" fill="none" stroke="#5577AA" stroke-width="1"/><circle cx="252" cy="244" r="9" fill="#1A2838" stroke="#4466AA" stroke-width="0.7"/><circle cx="252" cy="244" r="4" fill="#334466"/><line x1="252" y1="231" x2="252" y2="237" stroke="#4466AA" stroke-width="0.8"/><line x1="252" y1="251" x2="252" y2="257" stroke="#4466AA" stroke-width="0.8"/><line x1="239" y1="244" x2="245" y2="244" stroke="#4466AA" stroke-width="0.8"/><line x1="259" y1="244" x2="265" y2="244" stroke="#4466AA" stroke-width="0.8"/><text x="252" y="268" text-anchor="middle" font-family="'Courier New',monospace" font-size="6" fill="#7799BB">ADCS</text></g>
+<!-- STAR TRACKER -->
+<g class="sat-part" id="sp-star" onclick="selectPart('star-tracker')"><rect class="part-fill" x="342" y="163" width="24" height="20" rx="2" fill="#1A1A30" stroke="#3A3A60" stroke-width="0.8"/><circle cx="354" cy="173" r="6" fill="#0A0A1A" stroke="#4A4A80" stroke-width="0.6"/><circle cx="354" cy="173" r="3" fill="#111125"/><circle cx="354" cy="173" r="1" fill="#88AAFF" opacity="0.8"/><text x="354" y="192" text-anchor="middle" font-family="'Courier New',monospace" font-size="6" fill="#6666AA">ST-01</text></g>
+<!-- TRANSPONDERS -->
+<g class="sat-part" id="sp-trans" onclick="selectPart('transponder')"><rect class="part-fill" x="328" y="222" width="60" height="52" rx="2" fill="#1E2018" stroke="#3A4020" stroke-width="0.8"/><rect x="333" y="228" width="50" height="10" rx="1" fill="#2A3020" stroke="#4A5030" stroke-width="0.4"/><rect x="333" y="242" width="50" height="10" rx="1" fill="#2A3020" stroke="#4A5030" stroke-width="0.4"/><rect x="333" y="256" width="50" height="10" rx="1" fill="#2A3020" stroke="#4A5030" stroke-width="0.4"/><rect x="335" y="230" width="4" height="6" rx="0.5" fill="#88BB44"/><rect x="335" y="244" width="4" height="6" rx="0.5" fill="#88BB44"/><rect x="335" y="258" width="4" height="6" rx="0.5" fill="#CCAA00"/><text x="358" y="277" text-anchor="middle" font-family="'Courier New',monospace" font-size="6" fill="#AABB66">XPDR ×48</text></g>
+<!-- BATTERY -->
+<g class="sat-part" id="sp-bat" onclick="selectPart('battery')"><rect class="part-fill" x="270" y="285" width="60" height="30" rx="2" fill="#182820" stroke="#2A4030" stroke-width="0.8"/><rect x="275" y="289" width="11" height="22" rx="1" fill="#1A3A20" stroke="#2A5030" stroke-width="0.5"/><rect x="290" y="289" width="11" height="22" rx="1" fill="#1A3A20" stroke="#2A5030" stroke-width="0.5"/><rect x="305" y="289" width="11" height="22" rx="1" fill="#1A3A20" stroke="#2A5030" stroke-width="0.5"/><rect x="316" y="294" width="4" height="4" rx="0.5" fill="#334433"/><text x="300" y="324" text-anchor="middle" font-family="'Courier New',monospace" font-size="6.5" fill="#44AA66">LI-ION 200Ah</text></g>
+<!-- THRUSTERS -->
+<g class="sat-part" id="sp-prop" onclick="selectPart('propulsion')"><rect class="part-fill" x="228" y="330" width="18" height="24" rx="2" fill="#2A1818" stroke="#4A2828" stroke-width="0.8"/><polygon points="228,354 237,366 246,354" fill="#3A2020" stroke="#5A3030" stroke-width="0.5"/><rect class="part-fill" x="354" y="330" width="18" height="24" rx="2" fill="#2A1818" stroke="#4A2828" stroke-width="0.8"/><polygon points="354,354 363,366 372,354" fill="#3A2020" stroke="#5A3030" stroke-width="0.5"/><rect class="part-fill" x="200" y="268" width="14" height="20" rx="2" fill="#2A1818" stroke="#4A2828" stroke-width="0.8"/><polygon points="194,272 200,282 194,292" fill="#3A2020" stroke="#5A3030" stroke-width="0.5"/><rect class="part-fill" x="386" y="268" width="14" height="20" rx="2" fill="#2A1818" stroke="#4A2828" stroke-width="0.8"/><polygon points="406,272 400,282 406,292" fill="#3A2020" stroke="#5A3030" stroke-width="0.5"/><text x="300" y="376" text-anchor="middle" font-family="'Courier New',monospace" font-size="7" fill="#CC5544">HALL-EFFECT ×4</text></g>
+<!-- EPS -->
+<g class="sat-part" id="sp-eps" onclick="selectPart('eps')"><rect class="part-fill" x="272" y="164" width="56" height="34" rx="2" fill="#1C1A30" stroke="#3A3860" stroke-width="0.8"/><rect x="276" y="168" width="48" height="26" rx="1" fill="#100E24" stroke="#282660" stroke-width="0.3"/><rect x="280" y="172" width="14" height="18" rx="1" fill="#201E3A" stroke="#3838A0" stroke-width="0.4"/><rect x="298" y="172" width="14" height="18" rx="1" fill="#201E3A" stroke="#3838A0" stroke-width="0.4"/><rect x="316" y="172" width="6" height="18" rx="1" fill="#201E3A" stroke="#3838A0" stroke-width="0.4"/><rect x="282" y="175" width="10" height="3" rx="0.5" fill="#6666CC"/><rect x="300" y="175" width="10" height="3" rx="0.5" fill="#6666CC"/><text x="300" y="202" text-anchor="middle" font-family="'Courier New',monospace" font-size="6.5" fill="#8888CC">EPS / PCU</text></g>
+<!-- THERMAL RADIATOR -->
+<g class="sat-part" id="sp-thermal" onclick="selectPart('thermal')"><rect class="part-fill" x="200" y="175" width="18" height="140" rx="1" fill="#2A3848" stroke="#3A4858" stroke-width="0.5"/><line x1="205" y1="185" x2="215" y2="185" stroke="#4A6878" stroke-width="0.4"/><line x1="205" y1="200" x2="215" y2="200" stroke="#4A6878" stroke-width="0.4"/><line x1="205" y1="215" x2="215" y2="215" stroke="#4A6878" stroke-width="0.4"/><line x1="205" y1="230" x2="215" y2="230" stroke="#4A6878" stroke-width="0.4"/><line x1="205" y1="245" x2="215" y2="245" stroke="#4A6878" stroke-width="0.4"/><line x1="205" y1="260" x2="215" y2="260" stroke="#4A6878" stroke-width="0.4"/><line x1="205" y1="275" x2="215" y2="275" stroke="#4A6878" stroke-width="0.4"/><line x1="205" y1="290" x2="215" y2="290" stroke="#4A6878" stroke-width="0.4"/><line x1="205" y1="305" x2="215" y2="305" stroke="#4A6878" stroke-width="0.4"/><rect class="part-fill" x="382" y="175" width="18" height="140" rx="1" fill="#2A3848" stroke="#3A4858" stroke-width="0.5"/><line x1="387" y1="185" x2="397" y2="185" stroke="#4A6878" stroke-width="0.4"/><line x1="387" y1="200" x2="397" y2="200" stroke="#4A6878" stroke-width="0.4"/><line x1="387" y1="215" x2="397" y2="215" stroke="#4A6878" stroke-width="0.4"/><line x1="387" y1="230" x2="397" y2="230" stroke="#4A6878" stroke-width="0.4"/><line x1="387" y1="245" x2="397" y2="245" stroke="#4A6878" stroke-width="0.4"/><line x1="387" y1="260" x2="397" y2="260" stroke="#4A6878" stroke-width="0.4"/><line x1="387" y1="275" x2="397" y2="275" stroke="#4A6878" stroke-width="0.4"/><line x1="387" y1="290" x2="397" y2="290" stroke="#4A6878" stroke-width="0.4"/><line x1="387" y1="305" x2="397" y2="305" stroke="#4A6878" stroke-width="0.4"/><text x="191" y="250" text-anchor="middle" font-family="'Courier New',monospace" font-size="6" fill="#5577AA" transform="rotate(-90,191,250)">RADIADOR</text></g>
+<!-- CALLOUT LABELS -->
+<line x1="97" y1="175" x2="130" y2="145" stroke="rgba(0,229,255,0.25)" stroke-width="0.5" stroke-dasharray="2,2"/><text x="60" y="142" font-family="'Courier New',monospace" font-size="7.5" fill="rgba(0,229,255,0.55)" text-anchor="middle">① SOLAR ARRAYS</text>
+<line x1="360" y1="88" x2="400" y2="75" stroke="rgba(0,229,255,0.25)" stroke-width="0.5" stroke-dasharray="2,2"/><text x="445" y="78" font-family="'Courier New',monospace" font-size="7.5" fill="rgba(0,229,255,0.55)">② ANTENA REFLECTORA</text>
+<line x1="230" y1="120" x2="185" y2="100" stroke="rgba(0,229,255,0.25)" stroke-width="0.5" stroke-dasharray="2,2"/><text x="128" y="98" font-family="'Courier New',monospace" font-size="7.5" fill="rgba(68,204,136,0.7)" text-anchor="middle">③ TT&amp;C</text>
+<line x1="246" y1="168" x2="220" y2="140" stroke="rgba(0,229,255,0.25)" stroke-width="0.5" stroke-dasharray="2,2"/><text x="195" y="135" font-family="'Courier New',monospace" font-size="7.5" fill="rgba(0,229,255,0.55)">④ OBC</text>
+<line x1="300" y1="164" x2="300" y2="135" stroke="rgba(0,229,255,0.25)" stroke-width="0.5" stroke-dasharray="2,2"/><text x="300" y="130" font-family="'Courier New',monospace" font-size="7.5" fill="rgba(0,229,255,0.55)" text-anchor="middle">⑤ EPS/PCU</text>
+<line x1="252" y1="274" x2="220" y2="290" stroke="rgba(0,229,255,0.25)" stroke-width="0.5" stroke-dasharray="2,2"/><text x="175" y="294" font-family="'Courier New',monospace" font-size="7.5" fill="rgba(0,229,255,0.55)" text-anchor="middle">⑥ ADCS</text>
+<line x1="388" y1="248" x2="415" y2="232" stroke="rgba(0,229,255,0.25)" stroke-width="0.5" stroke-dasharray="2,2"/><text x="442" y="228" font-family="'Courier New',monospace" font-size="7.5" fill="rgba(0,229,255,0.55)">⑦ PAYLOAD RF</text>
+<line x1="300" y1="315" x2="300" y2="340" stroke="rgba(0,229,255,0.25)" stroke-width="0.5" stroke-dasharray="2,2"/><text x="300" y="348" font-family="'Courier New',monospace" font-size="7.5" fill="rgba(68,204,136,0.6)" text-anchor="middle">⑧ BATERÍA Li-ion</text>
+<line x1="363" y1="360" x2="400" y2="380" stroke="rgba(0,229,255,0.25)" stroke-width="0.5" stroke-dasharray="2,2"/><text x="430" y="383" font-family="'Courier New',monospace" font-size="7.5" fill="rgba(255,119,0,0.7)">⑨ PROPULSIÓN ION</text>
+<line x1="200" y1="220" x2="165" y2="210" stroke="rgba(0,229,255,0.25)" stroke-width="0.5" stroke-dasharray="2,2"/>
+<line x1="366" y1="170" x2="400" y2="155" stroke="rgba(0,229,255,0.25)" stroke-width="0.5" stroke-dasharray="2,2"/><text x="415" y="152" font-family="'Courier New',monospace" font-size="7.5" fill="rgba(136,136,255,0.6)">⑩ STAR TRACKER</text>
+<line x1="300" y1="150" x2="340" y2="128" stroke="rgba(0,229,255,0.25)" stroke-width="0.5" stroke-dasharray="2,2"/><text x="360" y="125" font-family="'Courier New',monospace" font-size="7.5" fill="rgba(255,184,0,0.5)">⑪ MLI BLANKET</text>
+<!-- SCALE BAR -->
+<line x1="450" y1="460" x2="550" y2="460" stroke="rgba(0,229,255,0.25)" stroke-width="0.6"/><line x1="450" y1="456" x2="450" y2="464" stroke="rgba(0,229,255,0.25)" stroke-width="0.6"/><line x1="550" y1="456" x2="550" y2="464" stroke="rgba(0,229,255,0.25)" stroke-width="0.6"/><text x="500" y="472" text-anchor="middle" font-family="'Courier New',monospace" font-size="7" fill="rgba(0,229,255,0.35)">≈ 2.4 m (escala aprox.)</text>
+<ellipse id="sel-glow" cx="-100" cy="-100" rx="40" ry="30" fill="url(#glow-g)" opacity="0"/>
+</svg>
+          </div>
+        </div>
+      </div>
+      <!-- PART INFO -->
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="m-panel" id="part-panel">
+          <div class="m-panel-hdr"><span class="m-panel-hdr-txt">◈ Información del Componente</span><span id="part-badge" style="font-size:7px;padding:2px 7px;border-radius:2px;background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.22);color:var(--cy)">--</span></div>
+          <div class="m-panel-body" id="part-info">
+            <div style="text-align:center;padding:30px 0;color:var(--t2);font-size:10px;letter-spacing:.1em">SELECCIONA UN COMPONENTE<br>EN EL DIAGRAMA PARA<br>VER SU INFORMACIÓN TÉCNICA</div>
+          </div>
+        </div>
+        <div class="m-panel">
+          <div class="m-panel-hdr"><span class="m-panel-hdr-txt">◈ Datos globales del satélite</span></div>
+          <div class="m-panel-body">
+            <div class="m-three-col"><div class="m-metric"><div class="m-metric-lbl">Masa BOL</div><div class="m-metric-val">5,800</div><div class="m-metric-unit">kg</div></div><div class="m-metric"><div class="m-metric-lbl">Envergadura</div><div class="m-metric-val">32.4</div><div class="m-metric-unit">metros</div></div><div class="m-metric"><div class="m-metric-lbl">Vida útil</div><div class="m-metric-val">15</div><div class="m-metric-unit">años</div></div></div>
+            <div class="m-three-col" style="margin-top:7px"><div class="m-metric"><div class="m-metric-lbl">Potencia BOL</div><div class="m-metric-val">12.5</div><div class="m-metric-unit">kW</div></div><div class="m-metric"><div class="m-metric-lbl">Transpondedores</div><div class="m-metric-val">48×</div><div class="m-metric-unit">36 MHz BW</div></div><div class="m-metric"><div class="m-metric-lbl">Lanzador</div><div class="m-metric-val" style="font-size:12px">A64</div><div class="m-metric-unit">Ariane 6</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- end overlay-anatomy -->
+
+  <!-- ══ OVERLAY: RED TELECOM ══ -->
+  <div id="overlay-network" class="mod-overlay">
+    <div class="mod-header">
+      <span class="mod-title">⬡ Arquitectura de Red de Telecomunicaciones Satelital</span>
+      <button class="mod-close" onclick="closeOverlay()">✕ CERRAR</button>
+    </div>
+    <div class="m-panel" style="flex:1;display:flex;flex-direction:column">
+      <div class="m-panel-hdr"><span class="m-panel-hdr-txt">⬡ Arquitectura Completa de Red de Telecomunicaciones Satelital</span></div>
+      <canvas id="net-canvas" height="400" style="flex:1"></canvas>
+      <div class="m-panel-body" style="border-top:1px solid rgba(0,229,255,0.07)">
+        <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:8px">
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:20px;height:1px;background:var(--cy)"></div>Uplink 14 GHz</div>
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:20px;height:1px;background:var(--am)"></div>Downlink 12 GHz</div>
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:20px;height:1px;background:var(--gr)"></div>TT&amp;C S-Band 2 GHz</div>
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:20px;height:1px;border-top:1px dashed #B060FF"></div>IP Backbone NOC</div>
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:20px;height:1px;border-top:1px dashed var(--t2)"></div>Backbone fibra</div>
+        </div>
+      </div>
+    </div>
+  </div><!-- end overlay-network -->
+
+  <!-- ══ OVERLAY: SUBSISTEMAS ══ -->
+  <div id="overlay-subsys" class="mod-overlay">
+    <div class="mod-header" style="flex-shrink:0">
+      <span class="mod-title">⊞ Estado de Subsistemas — SATCOM-X1</span>
+      <button class="mod-close" onclick="closeOverlay()">✕ CERRAR</button>
+    </div>
+    <div class="m-two-col" style="gap:12px">
+      <!-- COLUMNA IZQUIERDA -->
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="m-panel">
+          <div class="m-panel-hdr"><span class="m-panel-hdr-txt">⊞ Estado en Tiempo Real</span><span class="sec-badge" style="background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.28);color:var(--gr)">● NOMINAL</span></div>
+          <div class="m-panel-body" style="display:flex;flex-direction:column;gap:3px">
+            <div class="subsys-bar"><div class="subsys-lbl">OBC — LEON3 Rad-Hard</div><div class="subsys-trk"><div class="subsys-fill" style="width:99%;background:var(--gr)"></div></div><div class="subsys-val" style="color:var(--gr)">99%</div></div>
+            <div class="subsys-bar"><div class="subsys-lbl">EPS / PCU — 12.5 kW</div><div class="subsys-trk"><div class="subsys-fill" style="width:95%;background:var(--gr)"></div></div><div class="subsys-val" style="color:var(--gr)">95%</div></div>
+            <div class="subsys-bar"><div class="subsys-lbl">ADCS — Ruedas rxn</div><div class="subsys-trk"><div class="subsys-fill" style="width:100%;background:var(--gr)"></div></div><div class="subsys-val" style="color:var(--gr)">100%</div></div>
+            <div class="subsys-bar"><div class="subsys-lbl">Payload RF — Ku/Ka</div><div class="subsys-trk"><div class="subsys-fill" style="width:88%;background:var(--am)"></div></div><div class="subsys-val" style="color:var(--am)">88%</div></div>
+            <div class="subsys-bar"><div class="subsys-lbl">Propulsión Hall-eff</div><div class="subsys-trk"><div class="subsys-fill" style="width:72%;background:var(--am)"></div></div><div class="subsys-val" style="color:var(--am)">72%</div></div>
+            <div class="subsys-bar"><div class="subsys-lbl">TT&amp;C — S-Band</div><div class="subsys-trk"><div class="subsys-fill" style="width:100%;background:var(--gr)"></div></div><div class="subsys-val" style="color:var(--gr)">100%</div></div>
+            <div class="subsys-bar"><div class="subsys-lbl">Sistema Térmico MLI</div><div class="subsys-trk"><div class="subsys-fill" style="width:93%;background:var(--gr)"></div></div><div class="subsys-val" style="color:var(--gr)">93%</div></div>
+            <div class="subsys-bar"><div class="subsys-lbl">Batería Li-ion</div><div class="subsys-trk"><div class="subsys-fill" style="width:85%;background:var(--gr)"></div></div><div class="subsys-val" style="color:var(--gr)">85%</div></div>
+            <div class="subsys-bar"><div class="subsys-lbl">Star Trackers</div><div class="subsys-trk"><div class="subsys-fill" style="width:100%;background:var(--gr)"></div></div><div class="subsys-val" style="color:var(--gr)">100%</div></div>
+          </div>
+        </div>
+        <div class="m-panel">
+          <div class="m-panel-hdr"><span class="m-panel-hdr-txt">⊞ Modo de Operación</span></div>
+          <div class="m-panel-body">
+            <div style="font-size:10px;color:var(--t2);margin-bottom:8px;font-family:var(--sans)">Seleccionar modo de operación:</div>
+            <select id="mode-sel-mod" onchange="changeModeOverlay(this.value)" style="background:rgba(4,14,30,0.95);border:1px solid rgba(0,229,255,0.2);color:var(--t1);font-family:var(--sans);font-size:11px;padding:8px 10px;border-radius:2px;width:100%;margin-bottom:12px;outline:none">
+              <option value="n">NOMINAL — Operación estándar completa</option>
+              <option value="s">MODO SEGURO — Payload OFF, potencia mínima</option>
+              <option value="e">ECLIPSE — Alimentación baterías, paneles OFF</option>
+              <option value="m">MANIOBRA — Motores iónicos activos</option>
+              <option value="t">ESTACIÓN — Corrección N/S</option>
+            </select>
+            <div id="mode-info-mod" style="padding:10px 12px;border-radius:3px;font-size:11px;font-family:var(--sans);background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.25);color:var(--gr)">
+              ✓ NOMINAL — Todos los subsistemas en operación estándar. Payload Ku/Ka activo.
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- COLUMNA DERECHA: ENSAMBLAJE -->
+      <div class="m-panel">
+        <div class="m-panel-hdr"><span class="m-panel-hdr-txt">⊞ Ensamblaje en Sala Limpia ISO-7</span><span class="sec-badge" style="background:rgba(176,96,255,0.08);border:1px solid rgba(176,96,255,0.25);color:#B060FF">10 PASOS</span></div>
+        <div class="m-panel-body">
+          <div id="asm-steps-mod" style="display:flex;flex-direction:column;gap:5px"></div>
+          <div style="margin-top:12px;display:flex;align-items:center;gap:10px">
+            <button style="padding:8px 16px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;border-radius:2px;background:rgba(0,229,255,0.07);border:1px solid var(--cy);color:var(--cy);font-family:var(--mono);transition:all .2s" onclick="startAsmMod()" id="asm-btn-mod">▶ INICIAR</button>
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--t2);margin-bottom:4px;font-family:var(--sans)"><span>PROGRESO INTEGRACIÓN</span><span id="asm-pct-mod" style="color:var(--cy)">0%</span></div>
+              <div style="height:4px;background:rgba(0,229,255,0.08);border-radius:2px"><div id="asm-bar-mod" style="height:100%;width:0%;border-radius:2px;background:var(--cy);box-shadow:0 0 6px var(--cy);transition:width .5s"></div></div>
+            </div>
+          </div>
+          <div id="asm-alert-mod" style="display:none;margin-top:10px;padding:9px 12px;border-radius:2px;font-size:10px;font-family:var(--sans);background:rgba(255,184,0,0.07);border:1px solid rgba(255,184,0,0.3);color:var(--am)">⚠ Verificar torque sujeción carga útil (35 N·m) antes de continuar</div>
+        </div>
+      </div>
+    </div>
+  </div><!-- end overlay-subsys -->
+
+  <!-- ══ OVERLAY: LINK BUDGET ══ -->
+  <div id="overlay-linkbdg" class="mod-overlay">
+    <div class="mod-header" style="flex-shrink:0">
+      <span class="mod-title">◉ Presupuesto de Enlace — SATCOM-X1</span>
+      <button class="mod-close" onclick="closeOverlay()">✕ CERRAR</button>
+    </div>
+    <div class="m-two-col" style="gap:12px">
+      <!-- TABLAS UPLINK / DOWNLINK -->
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="m-panel">
+          <div class="m-panel-hdr"><span class="m-panel-hdr-txt">◉ Uplink — Ku-Band</span><span class="sec-badge" style="background:rgba(0,229,255,0.07);border:1px solid rgba(0,229,255,0.22);color:var(--cy)">14.0–14.5 GHz</span></div>
+          <div class="m-panel-body">
+            <table class="lb-tbl">
+              <tr><th>Parámetro</th><th style="text-align:right">Símbolo</th><th style="text-align:right">Valor</th></tr>
+              <tr><td>PIRE estación terrena</td><td>EIRP_g</td><td style="color:var(--t1)">80.0 dBW</td></tr>
+              <tr><td>Pérd. espacio libre (FSL)</td><td>L_fs</td><td id="lb-fsl-mod">−206.2 dB</td></tr>
+              <tr><td>Pérd. atmosférica</td><td>L_atm</td><td style="color:var(--t1)">−2.1 dB</td></tr>
+              <tr><td>Pérd. apuntamiento</td><td>L_pt</td><td style="color:var(--t1)">−0.3 dB</td></tr>
+              <tr><td>Ruido de polarización</td><td>L_pol</td><td style="color:var(--t1)">−0.2 dB</td></tr>
+              <tr><td>G/T satélite</td><td>G/T</td><td style="color:var(--t1)">+3.0 dB/K</td></tr>
+              <tr><td>C/N₀ recibido</td><td>C/N₀</td><td id="lb-cn0-mod" style="color:var(--gr);font-weight:700">74.2 dBHz</td></tr>
+              <tr><td>C/N₀ requerido</td><td>C/N₀_req</td><td style="color:var(--t1)">65.8 dBHz</td></tr>
+              <tr class="total"><td><strong>Margen de enlace</strong></td><td></td><td id="lb-mrg-mod" style="color:var(--gr)">8.4 dB ✓</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="m-panel">
+          <div class="m-panel-hdr"><span class="m-panel-hdr-txt">◉ Downlink — Ku-Band</span><span class="sec-badge" style="background:rgba(255,184,0,0.07);border:1px solid rgba(255,184,0,0.25);color:var(--am)">10.7–12.75 GHz</span></div>
+          <div class="m-panel-body">
+            <table class="lb-tbl">
+              <tr><th>Parámetro</th><th style="text-align:right">Símbolo</th><th style="text-align:right">Valor</th></tr>
+              <tr><td>PIRE satélite</td><td>EIRP_s</td><td style="color:var(--t1)">52.4 dBW</td></tr>
+              <tr><td>Pérd. espacio libre</td><td>L_fs</td><td style="color:var(--t1)">−205.6 dB</td></tr>
+              <tr><td>Pérd. atmosférica</td><td>L_atm</td><td style="color:var(--t1)">−1.8 dB</td></tr>
+              <tr><td>G/T terminal usuario</td><td>G/T_u</td><td style="color:var(--t1)">+14.0 dB/K</td></tr>
+              <tr><td>C/N₀ downlink</td><td>C/N₀</td><td style="color:var(--gr);font-weight:700">59.0 dBHz</td></tr>
+              <tr class="total"><td><strong>Margen downlink</strong></td><td></td><td style="color:var(--gr)">6.2 dB ✓</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+      <!-- CALCULADORA + FRECUENCIAS -->
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="m-panel">
+          <div class="m-panel-hdr"><span class="m-panel-hdr-txt">◉ Calculadora Interactiva</span></div>
+          <div class="m-panel-body">
+            <div style="font-size:10px;color:var(--t2);margin-bottom:5px;font-family:var(--sans)">Frecuencia uplink (GHz): <span id="freq-v-mod" style="color:var(--cy);font-weight:600">14.25</span></div>
+            <input type="range" min="10" max="30" value="14.25" step="0.25" oninput="calcLinkMod(parseFloat(this.value),null,null)" style="width:100%;margin-bottom:12px">
+            <div style="font-size:10px;color:var(--t2);margin-bottom:5px;font-family:var(--sans)">Slant range (km): <span id="rng-v-mod" style="color:var(--cy);font-weight:600">37,500</span></div>
+            <input type="range" min="35786" max="45000" value="37500" step="100" oninput="calcLinkMod(null,parseInt(this.value),null)" style="width:100%;margin-bottom:12px">
+            <div style="font-size:10px;color:var(--t2);margin-bottom:5px;font-family:var(--sans)">PIRE estación (dBW): <span id="eirp-v-mod" style="color:var(--cy);font-weight:600">80.0</span></div>
+            <input type="range" min="50" max="100" value="80" step="0.5" oninput="calcLinkMod(null,null,parseFloat(this.value))" style="width:100%;margin-bottom:14px">
+            <div style="padding:12px;background:rgba(0,0,0,0.35);border:1px solid rgba(0,229,255,0.1);border-radius:2px;font-size:11px;color:var(--t2);line-height:1.8;font-family:var(--sans)">
+              <div style="color:var(--t1);font-weight:600;margin-bottom:4px">FSL = 20·log₁₀(d) + 20·log₁₀(f) + 92.45</div>
+              <div>d = distancia en km · f = frecuencia en GHz</div>
+            </div>
+          </div>
+        </div>
+        <div class="m-panel">
+          <div class="m-panel-hdr"><span class="m-panel-hdr-txt">◉ Bandas de Frecuencia</span></div>
+          <div class="m-panel-body" style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:rgba(0,229,255,0.05);border-radius:2px;border:1px solid rgba(0,229,255,0.1)">
+              <div><div style="font-size:10px;color:var(--t1);font-family:var(--sans);font-weight:600">Uplink Ku-Band</div><div style="font-size:9px;color:var(--t2);margin-top:2px">Gateway → Satélite</div></div>
+              <span class="badge-freq" style="background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.25);color:var(--cy)">14.0 – 14.5 GHz</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:rgba(255,184,0,0.05);border-radius:2px;border:1px solid rgba(255,184,0,0.1)">
+              <div><div style="font-size:10px;color:var(--t1);font-family:var(--sans);font-weight:600">Downlink Ku-Band</div><div style="font-size:9px;color:var(--t2);margin-top:2px">Satélite → Usuario</div></div>
+              <span class="badge-freq" style="background:rgba(255,184,0,0.08);border:1px solid rgba(255,184,0,0.25);color:var(--am)">10.7 – 12.75 GHz</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:rgba(0,255,136,0.05);border-radius:2px;border:1px solid rgba(0,255,136,0.1)">
+              <div><div style="font-size:10px;color:var(--t1);font-family:var(--sans);font-weight:600">TT&amp;C — S-Band</div><div style="font-size:9px;color:var(--t2);margin-top:2px">Control &amp; Telecomando</div></div>
+              <span class="badge-freq" style="background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.25);color:var(--gr)">2.025 – 2.120 GHz</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:rgba(176,96,255,0.05);border-radius:2px;border:1px solid rgba(176,96,255,0.1)">
+              <div><div style="font-size:10px;color:var(--t1);font-family:var(--sans);font-weight:600">Ka-Band — Payload</div><div style="font-size:9px;color:var(--t2);margin-top:2px">Broadband &amp; HTS</div></div>
+              <span class="badge-freq" style="background:rgba(176,96,255,0.08);border:1px solid rgba(176,96,255,0.25);color:#B060FF">26.5 – 40.0 GHz</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- end overlay-linkbdg -->
+
+  <!-- ══ OVERLAY: INFORME DEL PROYECTO ══ -->
+  <div id="overlay-informe" class="mod-overlay">
+    <div class="mod-header" style="flex-shrink:0">
+      <span class="mod-title">◉ Informe del Proyecto — SATCOM-X1</span>
+      <button class="mod-close" onclick="closeOverlay()">✕ CERRAR</button>
+    </div>
+
+    <!-- PORTADA -->
+    <div style="text-align:center;padding:28px 16px 22px;background:rgba(0,229,255,0.03);border:1px solid rgba(0,229,255,0.14);border-radius:3px;flex-shrink:0">
+      <div style="font-size:9px;letter-spacing:.22em;color:var(--t2);text-transform:uppercase;margin-bottom:12px;font-family:var(--sans)">Universidad Alejandro de Humboldt · Materia: Teleproceso</div>
+      <div style="font-size:26px;font-weight:700;color:var(--cy);font-family:var(--sans);letter-spacing:.06em;margin-bottom:8px;text-shadow:0 0 30px rgba(0,229,255,0.3)">SATCOM-X1</div>
+      <div style="font-size:13px;color:var(--t1);font-family:var(--sans);margin-bottom:18px;font-weight:400">Diseño, Desarrollo y Simulación de un Satélite de Telecomunicaciones</div>
+      <div style="display:inline-flex;gap:28px;flex-wrap:wrap;justify-content:center;font-size:10px;color:var(--t2);font-family:var(--sans)">
+        <div>Alumno: <strong style="color:var(--t1)">Daniel Jiménez</strong></div>
+        <div>Profesor: <strong style="color:var(--t1)">Ángel Pérez</strong></div>
+        <div>Órbita: <strong style="color:var(--cy)">GEO · 72.5°E</strong></div>
+        <div>Lanzador: <strong style="color:var(--am)">Ariane 6 / A64</strong></div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 1 — INTRODUCCIÓN -->
+    <div class="m-panel" style="flex-shrink:0">
+      <div class="m-panel-hdr">
+        <span class="m-panel-hdr-txt">01 · Introducción</span>
+        <span style="font-size:7px;padding:2px 8px;border-radius:2px;background:rgba(0,229,255,0.07);border:1px solid rgba(0,229,255,0.18);color:var(--cy)">CONTEXTO</span>
+      </div>
+      <div class="m-panel-body" style="font-family:var(--sans);font-size:11px;color:#9BBCCC;line-height:1.75">
+        El presente proyecto tiene como objetivo el <span style="color:var(--t1)">diseño, desarrollo y simulación de un satélite de telecomunicaciones</span>, considerando un escenario profesional donde, como ingenieros en nuestro primer empleo, se nos solicita la instalación de un satélite en el espacio.
+        <br><br>
+        Para cumplir con este requerimiento, se realizó una investigación detallada sobre los <span style="color:var(--cy)">sistemas espaciales, tipos de satélites, procesos de lanzamiento y tecnologías involucradas en telecomunicaciones espaciales</span>.
+        <br><br>
+        El proyecto incluye el diseño estructural del satélite, la descripción de sus componentes, el proceso completo de instalación en el espacio y una simulación que permite validar su comportamiento tanto en el lanzamiento como en su operación en órbita.
+      </div>
+    </div>
+
+    <!-- SECCIÓN 2 — ENFOQUE COMO INGENIEROS -->
+    <div class="m-panel" style="flex-shrink:0">
+      <div class="m-panel-hdr">
+        <span class="m-panel-hdr-txt">02 · Enfoque como Ingenieros en el Primer Empleo</span>
+        <span style="font-size:7px;padding:2px 8px;border-radius:2px;background:rgba(255,184,0,0.07);border:1px solid rgba(255,184,0,0.25);color:var(--am)">METODOLOGÍA</span>
+      </div>
+      <div class="m-panel-body" style="display:flex;flex-direction:column;gap:10px">
+        <div style="font-family:var(--sans);font-size:11px;color:#9BBCCC;line-height:1.75">Al recibir el requerimiento de la empresa para diseñar e instalar un satélite en el espacio, el primer paso como ingenieros es realizar una <span style="color:var(--t1)">investigación exhaustiva</span> sobre los procesos, tecnologías y sistemas involucrados en misiones espaciales.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <div style="padding:10px;background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.1);border-radius:2px;text-align:center">
+            <div style="font-size:18px;margin-bottom:4px">🔭</div>
+            <div style="font-size:8px;color:var(--cy);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Investigación</div>
+            <div style="font-size:9px;color:var(--t2);font-family:var(--sans);line-height:1.5">Tipos de satélites, órbitas, propulsión y sistemas de telecomunicación</div>
+          </div>
+          <div style="padding:10px;background:rgba(255,184,0,0.04);border:1px solid rgba(255,184,0,0.1);border-radius:2px;text-align:center">
+            <div style="font-size:18px;margin-bottom:4px">📐</div>
+            <div style="font-size:8px;color:var(--am);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Requerimientos</div>
+            <div style="font-size:9px;color:var(--t2);font-family:var(--sans);line-height:1.5">Definición de cobertura, potencia y estabilidad orbital</div>
+          </div>
+          <div style="padding:10px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.1);border-radius:2px;text-align:center">
+            <div style="font-size:18px;margin-bottom:4px">🛰</div>
+            <div style="font-size:8px;color:var(--gr);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Diseño Final</div>
+            <div style="font-size:9px;color:var(--t2);font-family:var(--sans);line-height:1.5">Satélite GEO orientado a telecomunicaciones de banda Ku/Ka</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 3 — MATERIALES -->
+    <div class="m-panel" style="flex-shrink:0">
+      <div class="m-panel-hdr">
+        <span class="m-panel-hdr-txt">03 · Materiales y Componentes del Satélite</span>
+        <span style="font-size:7px;padding:2px 8px;border-radius:2px;background:rgba(176,96,255,0.07);border:1px solid rgba(176,96,255,0.25);color:#B060FF">HARDWARE</span>
+      </div>
+      <div class="m-panel-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:9px 10px;background:rgba(0,0,0,0.25);border:1px solid rgba(0,229,255,0.07);border-radius:2px">
+            <div style="width:6px;height:6px;border-radius:50%;background:#7799BB;margin-top:3px;flex-shrink:0"></div>
+            <div><div style="font-size:9px;color:var(--t1);font-family:var(--sans);font-weight:600;margin-bottom:2px">Estructura</div><div style="font-size:8px;color:var(--t2);font-family:var(--sans)">Aleaciones de aluminio Al7075 y titanio — CFRP. Chasis 600×600×800 mm, masa 380 kg.</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:9px 10px;background:rgba(0,0,0,0.25);border:1px solid rgba(0,229,255,0.07);border-radius:2px">
+            <div style="width:6px;height:6px;border-radius:50%;background:#3060C0;margin-top:3px;flex-shrink:0"></div>
+            <div><div style="font-size:9px;color:var(--t1);font-family:var(--sans);font-weight:600;margin-bottom:2px">Sistema de Energía</div><div style="font-size:8px;color:var(--t2);font-family:var(--sans)">Paneles solares GaAs triple unión (12.5 kW BOL) y baterías Li-ion 200 Ah.</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:9px 10px;background:rgba(0,0,0,0.25);border:1px solid rgba(0,229,255,0.07);border-radius:2px">
+            <div style="width:6px;height:6px;border-radius:50%;background:#CC5544;margin-top:3px;flex-shrink:0"></div>
+            <div><div style="font-size:9px;color:var(--t1);font-family:var(--sans);font-weight:600;margin-bottom:2px">Sistema de Propulsión</div><div style="font-size:8px;color:var(--t2);font-family:var(--sans)">4× motores iónicos Hall-effect SPT-100. Isp = 1,600 s. Propelente: xenón (120 kg).</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:9px 10px;background:rgba(0,0,0,0.25);border:1px solid rgba(0,229,255,0.07);border-radius:2px">
+            <div style="width:6px;height:6px;border-radius:50%;background:#AABB66;margin-top:3px;flex-shrink:0"></div>
+            <div><div style="font-size:9px;color:var(--t1);font-family:var(--sans);font-weight:600;margin-bottom:2px">Sistema de Comunicaciones</div><div style="font-size:8px;color:var(--t2);font-family:var(--sans)">Antena parabólica Ku/Ka 2.4 m + 48 transpondedores TWTA 150 W. EIRP: 52.4 dBW.</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:9px 10px;background:rgba(0,0,0,0.25);border:1px solid rgba(0,229,255,0.07);border-radius:2px">
+            <div style="width:6px;height:6px;border-radius:50%;background:#7799BB;margin-top:3px;flex-shrink:0"></div>
+            <div><div style="font-size:9px;color:var(--t1);font-family:var(--sans);font-weight:600;margin-bottom:2px">Sistema de Control (ADCS)</div><div style="font-size:8px;color:var(--t2);font-family:var(--sans)">4× ruedas de reacción, 2× star trackers, 6× giroscopios de fibra óptica. Precisión: 0.01°.</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:9px 10px;background:rgba(0,0,0,0.25);border:1px solid rgba(0,229,255,0.07);border-radius:2px">
+            <div style="width:6px;height:6px;border-radius:50%;background:#88BBDD;margin-top:3px;flex-shrink:0"></div>
+            <div><div style="font-size:9px;color:var(--t1);font-family:var(--sans);font-weight:600;margin-bottom:2px">Computadora de Abordo (OBC)</div><div style="font-size:8px;color:var(--t2);font-family:var(--sans)">Procesador LEON3 Rad-Hard 400 MHz, 512 MB RAM EDAC, OS RTEMS en tiempo real.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 4 — DISEÑO -->
+    <div class="m-panel" style="flex-shrink:0">
+      <div class="m-panel-hdr">
+        <span class="m-panel-hdr-txt">04 · Diseño del Satélite</span>
+        <span style="font-size:7px;padding:2px 8px;border-radius:2px;background:rgba(0,229,255,0.07);border:1px solid rgba(0,229,255,0.18);color:var(--cy)">GEO · Ku/Ka</span>
+      </div>
+      <div class="m-panel-body" style="display:flex;gap:16px;align-items:flex-start">
+        <div style="flex:1;font-family:var(--sans);font-size:11px;color:#9BBCCC;line-height:1.75">
+          El satélite diseñado corresponde a un modelo <span style="color:var(--cy)">GEO (Geoestacionario) de telecomunicaciones</span> con cobertura continental continua. Ubicado en la posición orbital <strong style="color:var(--t1)">72.5°E</strong> a 35,786 km de altitud, cubre Europa, Medio Oriente, Asia del Sur y África del Norte desde una posición fija relativa a la Tierra.
+          <br><br>
+          Integra de forma sinérgica los sistemas de energía, comunicación, control y propulsión para garantizar <strong style="color:var(--t1)">15 años de vida útil</strong> en el entorno espacial más exigente.
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;min-width:170px">
+          <div style="padding:6px 10px;background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.1);border-radius:2px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:7px;color:var(--t2);text-transform:uppercase;letter-spacing:.1em">Masa BOL</span><span style="font-size:11px;color:var(--cy)">5,800 kg</span></div>
+          <div style="padding:6px 10px;background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.1);border-radius:2px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:7px;color:var(--t2);text-transform:uppercase;letter-spacing:.1em">Potencia</span><span style="font-size:11px;color:var(--cy)">12.5 kW</span></div>
+          <div style="padding:6px 10px;background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.1);border-radius:2px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:7px;color:var(--t2);text-transform:uppercase;letter-spacing:.1em">Cobertura</span><span style="font-size:11px;color:var(--cy)">~42%</span></div>
+          <div style="padding:6px 10px;background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.1);border-radius:2px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:7px;color:var(--t2);text-transform:uppercase;letter-spacing:.1em">Vida útil</span><span style="font-size:11px;color:var(--cy)">15 años</span></div>
+          <div style="padding:6px 10px;background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.1);border-radius:2px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:7px;color:var(--t2);text-transform:uppercase;letter-spacing:.1em">Lanzador</span><span style="font-size:11px;color:var(--am)">Ariane 6 A64</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 5 — PROCESO DE INSTALACIÓN -->
+    <div class="m-panel" style="flex-shrink:0">
+      <div class="m-panel-hdr">
+        <span class="m-panel-hdr-txt">05 · Proceso de Instalación del Satélite en el Espacio</span>
+        <span style="font-size:7px;padding:2px 8px;border-radius:2px;background:rgba(0,255,136,0.07);border:1px solid rgba(0,255,136,0.25);color:var(--gr)">7 FASES</span>
+      </div>
+      <div class="m-panel-body">
+        <div style="position:relative;padding-left:28px">
+          <div style="position:absolute;left:9px;top:10px;bottom:10px;width:1px;background:rgba(0,229,255,0.1)"></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <!-- Fase 1 -->
+            <div style="position:relative">
+              <div style="position:absolute;left:-22px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--cy);box-shadow:0 0 8px rgba(0,229,255,0.6)"></div>
+              <div style="padding:8px 10px;background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.12);border-radius:2px">
+                <div style="font-size:8px;color:var(--cy);letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px">Fase 1 — Diseño y Planificación</div>
+                <div style="font-size:9px;color:var(--t2);font-family:var(--sans);line-height:1.5">Definición de requerimientos de misión, diseño de subsistemas, simulación de trayectoria, análisis de cobertura y presupuesto de enlace. Selección del lanzador Ariane 6 A64 para inserción GTO→GEO.</div>
+              </div>
+            </div>
+            <!-- Fase 2 -->
+            <div style="position:relative">
+              <div style="position:absolute;left:-22px;top:3px;width:12px;height:12px;border-radius:50%;background:#8888CC;box-shadow:0 0 8px rgba(136,136,204,0.5)"></div>
+              <div style="padding:8px 10px;background:rgba(136,136,204,0.04);border:1px solid rgba(136,136,204,0.12);border-radius:2px">
+                <div style="font-size:8px;color:#8888CC;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px">Fase 2 — Construcción y Ensamblaje</div>
+                <div style="font-size:9px;color:var(--t2);font-family:var(--sans);line-height:1.5">Integración de subsistemas en sala limpia ISO-7. Montaje de estructura CFRP/Al7075, instalación de paneles solares, OBC, ADCS, propulsores Hall y transpondedores Ku/Ka.</div>
+              </div>
+            </div>
+            <!-- Fase 3 -->
+            <div style="position:relative">
+              <div style="position:absolute;left:-22px;top:3px;width:12px;height:12px;border-radius:50%;background:#C8A820;box-shadow:0 0 8px rgba(200,168,32,0.5)"></div>
+              <div style="padding:8px 10px;background:rgba(200,168,32,0.04);border:1px solid rgba(200,168,32,0.12);border-radius:2px">
+                <div style="font-size:8px;color:#C8A820;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px">Fase 3 — Pruebas en Tierra</div>
+                <div style="font-size:9px;color:var(--t2);font-family:var(--sans);line-height:1.5">Cámara térmica-vacío (TVAC) durante 15 días, pruebas de vibración a 6g (ECSS), verificación RF, calibración ADCS y pruebas funcionales completas de todos los subsistemas.</div>
+              </div>
+            </div>
+            <!-- Fase 4 -->
+            <div style="position:relative">
+              <div style="position:absolute;left:-22px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--am);box-shadow:0 0 8px rgba(255,184,0,0.7)"></div>
+              <div style="padding:8px 10px;background:rgba(255,184,0,0.04);border:1px solid rgba(255,184,0,0.18);border-radius:2px">
+                <div style="font-size:8px;color:var(--am);letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px">Fase 4 — Lanzamiento 🚀</div>
+                <div style="font-size:9px;color:var(--t2);font-family:var(--sans);line-height:1.5">Lanzamiento desde ELA-4, Kourou (Guyana Francesa). Ariane 6 A64 con 4 boosters P120C y motor Vulcain 2+ (empuje 1,300 kN). Secuencia de 10 minutos desde T-0 hasta separación.</div>
+              </div>
+            </div>
+            <!-- Fase 5 -->
+            <div style="position:relative">
+              <div style="position:absolute;left:-22px;top:3px;width:12px;height:12px;border-radius:50%;background:#FF7700;box-shadow:0 0 8px rgba(255,119,0,0.5)"></div>
+              <div style="padding:8px 10px;background:rgba(255,119,0,0.04);border:1px solid rgba(255,119,0,0.12);border-radius:2px">
+                <div style="font-size:8px;color:#FF7700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px">Fase 5 — Inserción Orbital (GTO → GEO)</div>
+                <div style="font-size:9px;color:var(--t2);font-family:var(--sans);line-height:1.5">Motor Vinci enciende en apogeo de la GTO (35,786 km). Maniobra de Hohmann: ΔV = 1,830 m/s. Circularización a órbita GEO estable en posición 72.5°E.</div>
+              </div>
+            </div>
+            <!-- Fase 6 -->
+            <div style="position:relative">
+              <div style="position:absolute;left:-22px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--gr);box-shadow:0 0 8px rgba(0,255,136,0.6)"></div>
+              <div style="padding:8px 10px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.12);border-radius:2px">
+                <div style="font-size:8px;color:var(--gr);letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px">Fase 6 — Despliegue 🛰</div>
+                <div style="font-size:9px;color:var(--t2);font-family:var(--sans);line-height:1.5">Separación del lanzador vía Marman clamp. Despliegue de paneles solares (32.4 m envergadura). Adquisición de actitud con star trackers. Primer contacto TT&C confirmado.</div>
+              </div>
+            </div>
+            <!-- Fase 7 -->
+            <div style="position:relative">
+              <div style="position:absolute;left:-22px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--cy);box-shadow:0 0 14px rgba(0,229,255,0.8);animation:blink 1.6s infinite"></div>
+              <div style="padding:8px 10px;background:rgba(0,229,255,0.05);border:1px solid rgba(0,229,255,0.2);border-radius:2px">
+                <div style="font-size:8px;color:var(--cy);letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px">Fase 7 — Operación ● ACTIVO</div>
+                <div style="font-size:9px;color:var(--t2);font-family:var(--sans);line-height:1.5">Operación comercial continua: 48 transpondedores Ku-Band activos, cobertura ~42% de la Tierra, servicios TV-DTH, VSAT, banda ancha y comunicaciones gubernamentales. Vida útil: 15 años.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIONES 6 y 7 — SIMULACIÓN Y ANÁLISIS -->
+    <div class="m-two-col" style="flex-shrink:0;gap:12px">
+      <div class="m-panel">
+        <div class="m-panel-hdr">
+          <span class="m-panel-hdr-txt">06 · Simulación del Satélite</span>
+          <span style="font-size:7px;padding:2px 8px;border-radius:2px;background:rgba(0,229,255,0.07);border:1px solid rgba(0,229,255,0.18);color:var(--cy)">3D + 2D</span>
+        </div>
+        <div class="m-panel-body" style="font-family:var(--sans);font-size:11px;color:#9BBCCC;line-height:1.75">
+          La simulación representa el <span style="color:var(--t1)">lanzamiento, inserción orbital y operación del satélite</span> mediante visualización 3D con Three.js (Ariane 6 completo, separación de boosters y fairing, despliegue del satélite) y módulos 2D interactivos para:
+          <ul style="margin-top:8px;padding-left:16px;display:flex;flex-direction:column;gap:5px">
+            <li style="color:var(--t2)"><span style="color:var(--t1)">Anatomía del satélite</span> — 11 componentes interactivos con especificaciones técnicas</li>
+            <li style="color:var(--t2)"><span style="color:var(--t1)">Simulación orbital kepleriana</span> — GEO / MEO / LEO con parámetros en tiempo real</li>
+            <li style="color:var(--t2)"><span style="color:var(--t1)">Red de telecomunicaciones</span> — arquitectura completa gateway → satélite → usuario</li>
+            <li style="color:var(--t2)"><span style="color:var(--t1)">Telemetría en vivo</span> — altitud, velocidad, potencia, temperatura y SOC de batería</li>
+          </ul>
+        </div>
+      </div>
+      <div class="m-panel">
+        <div class="m-panel-hdr">
+          <span class="m-panel-hdr-txt">07 · Análisis de la Simulación</span>
+          <span style="font-size:7px;padding:2px 8px;border-radius:2px;background:rgba(0,255,136,0.07);border:1px solid rgba(0,255,136,0.25);color:var(--gr)">RESULTADOS ✓</span>
+        </div>
+        <div class="m-panel-body">
+          <div style="font-family:var(--sans);font-size:11px;color:#9BBCCC;line-height:1.7;margin-bottom:12px">Se valida trayectoria, estabilidad orbital y capacidad de comunicación mediante los siguientes indicadores de misión:</div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.1);border-radius:2px">
+              <span style="font-size:9px;color:var(--t2);font-family:var(--sans)">Órbita GEO estable</span>
+              <span style="font-size:8px;font-weight:700;color:var(--gr)">✓ NOMINAL</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.1);border-radius:2px">
+              <span style="font-size:9px;color:var(--t2);font-family:var(--sans)">Comunicación efectiva — Margen enlace</span>
+              <span style="font-size:8px;font-weight:700;color:var(--gr)">8.4 dB ✓</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.1);border-radius:2px">
+              <span style="font-size:9px;color:var(--t2);font-family:var(--sans)">Energía suficiente — Potencia generada</span>
+              <span style="font-size:8px;font-weight:700;color:var(--gr)">10.8 kW ✓</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.1);border-radius:2px">
+              <span style="font-size:9px;color:var(--t2);font-family:var(--sans)">Trayectoria GTO → GEO</span>
+              <span style="font-size:8px;font-weight:700;color:var(--gr)">ΔV 1,830 m/s ✓</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:rgba(0,255,136,0.04);border:1px solid rgba(0,255,136,0.1);border-radius:2px">
+              <span style="font-size:9px;color:var(--t2);font-family:var(--sans)">Cobertura geográfica obtenida</span>
+              <span style="font-size:8px;font-weight:700;color:var(--gr)">~42% Tierra ✓</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 8 — CONCLUSIÓN -->
+    <div class="m-panel" style="flex-shrink:0">
+      <div class="m-panel-hdr">
+        <span class="m-panel-hdr-txt">08 · Conclusión</span>
+        <span style="font-size:7px;padding:2px 8px;border-radius:2px;background:rgba(0,229,255,0.07);border:1px solid rgba(0,229,255,0.18);color:var(--cy)">CIERRE</span>
+      </div>
+      <div class="m-panel-body">
+        <div style="font-family:var(--sans);font-size:11px;color:#9BBCCC;line-height:1.8;border-left:2px solid rgba(0,229,255,0.25);padding-left:14px">
+          El proyecto permitió comprender el <span style="color:var(--t1)">proceso completo de diseño e instalación de un satélite</span>, aplicando de manera integrada conocimientos de telecomunicaciones, dinámica orbital, ingeniería de sistemas y simulación computacional.
+          <br><br>
+          A través del desarrollo de SATCOM-X1, se demostró que es posible concebir, diseñar y simular un satélite geoestacionario funcional, cubriendo desde los materiales de construcción hasta la operación comercial en órbita. La simulación 3D permitió validar la secuencia de lanzamiento completa, mientras que los módulos interactivos facilitaron la comprensión de la anatomía del satélite, la arquitectura de red y el monitoreo de telemetría en tiempo real.
+        </div>
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <div style="padding:6px 14px;font-size:8px;letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(0,229,255,0.25);color:var(--cy);background:rgba(0,229,255,0.05);border-radius:2px;cursor:pointer" onclick="document.querySelectorAll('.tab').forEach((t,i)=>{t.classList.remove('on');if(i===0)t.classList.add('on')});closeOverlay()">▶ VER SIMULACIÓN 3D</button></div>
+          <div style="padding:6px 14px;font-size:8px;letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(0,229,255,0.15);color:var(--t2);background:transparent;border-radius:2px;cursor:pointer" onclick="setMode('anatomy',document.querySelectorAll('.tab')[2])">◈ VER ANATOMÍA</div>
+          <div style="padding:6px 14px;font-size:8px;letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(0,229,255,0.15);color:var(--t2);background:transparent;border-radius:2px;cursor:pointer" onclick="setMode('network',document.querySelectorAll('.tab')[3])">⬡ VER RED TELECOM</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end overlay-informe -->
+</div><!-- end c3d-wrap -->
+
+<!-- ══ SIDEBAR ══ -->
+<div id="sidebar">
+  <div class="sb-hdr">
+    <div class="sb-title"><span class="live"></span>SATCOM-X1 · SIMULADOR 3D</div>
+    <div class="sb-sub">ARIANE 6 / A64 — GTO → GEO CIRCULARIZACIÓN — 72.5°E</div>
+  </div>
+
+  <div class="tabs" style="flex-wrap:wrap">
+    <button class="tab on" onclick="setMode('launch',this)">⬆ LANZAMIENTO</button>
+    <button class="tab" onclick="setMode('orbit',this)">◎ ÓRBITA GEO</button>
+    <button class="tab" onclick="setMode('anatomy',this)">◈ ANATOMÍA</button>
+    <button class="tab" onclick="setMode('network',this)">⬡ RED TELECOM</button>
+    <button class="tab" onclick="setMode('telemetria',this)">◈ TELEMETRÍA</button>
+    <button class="tab" onclick="setMode('subsys',this)">⊞ SUBSISTEMAS</button>
+    <button class="tab" onclick="setMode('linkbdg',this)">◉ LINK BUDGET</button>
+    <button class="tab" onclick="setMode('informe',this)">◉ INFORME</button>
+  </div>
+
+  <div class="step-card">
+    <div class="sc-row">
+      <div class="sc-n" id="sc-n">01</div>
+      <div class="sc-i">
+        <div class="sc-lbl" id="sc-lbl">Pre-Lanzamiento</div>
+        <div class="sc-t" id="sc-t">T − 05:00</div>
+      </div>
+    </div>
+    <div class="sc-desc" id="sc-d">El cohete Ariane 6 aguarda en el pad ELA-4 de Kourou. Haz clic en ▶ LANZAR para iniciar la simulación 3D.</div>
+    <div class="sc-tags" id="sc-tg"></div>
+    <div class="sc-prog"><div class="sc-prog-f" id="sc-pf" style="width:0%"></div></div>
+  </div>
+
+  <div id="tl"></div>
+
+  <!-- ══ TELEMETRÍA EN VIVO PANEL ══ -->
+  <div id="panel-telemetria">
+    <div style="padding:4px 0 6px;border-bottom:1px solid rgba(0,229,255,0.1);margin-bottom:4px;font-size:8px;letter-spacing:.16em;color:var(--cy);text-transform:uppercase;display:flex;align-items:center;gap:8px"><span class="live-dot-mod"></span>TELEMETRÍA EN VIVO</div>
+
+    <div class="tel-item">
+      <div class="tel-lbl">ALTITUD <span id="alt-blink" style="color:var(--gr)">●</span></div>
+      <div class="tel-val-row"><div class="tel-val" id="t-alt">35,786</div><div class="tel-unit">km</div></div>
+      <div class="mini-chart"><canvas id="mc-alt"></canvas></div>
+    </div>
+    <div class="tel-item">
+      <div class="tel-lbl">VELOCIDAD ORBITAL</div>
+      <div class="tel-val-row"><div class="tel-val" id="t-spd">3.07</div><div class="tel-unit">km/s</div></div>
+      <div class="mini-chart"><canvas id="mc-spd"></canvas></div>
+    </div>
+    <div class="tel-item">
+      <div class="tel-lbl">POTENCIA GENERADA</div>
+      <div class="tel-val-row"><div class="tel-val" id="t-pwr" style="color:var(--gr)">10.82</div><div class="tel-unit">kW</div></div>
+      <div class="mini-chart"><canvas id="mc-pwr"></canvas></div>
+    </div>
+    <div class="tel-item">
+      <div class="tel-lbl">TEMPERATURA BUS</div>
+      <div class="tel-val-row"><div class="tel-val" id="t-tmp" style="color:var(--am)">+24</div><div class="tel-unit">°C</div></div>
+      <div class="mini-chart"><canvas id="mc-tmp"></canvas></div>
+    </div>
+    <div class="tel-item">
+      <div class="tel-lbl">EIRP DOWNLINK</div>
+      <div class="tel-val-row"><div class="tel-val" id="t-eirp" style="font-size:16px">52.4</div><div class="tel-unit">dBW</div></div>
+    </div>
+    <div class="tel-item">
+      <div class="tel-lbl">BATERÍA SOC</div>
+      <div class="tel-val-row"><div class="tel-val" id="t-bat" style="font-size:16px">85</div><div class="tel-unit">%</div></div>
+      <div style="height:3px;background:rgba(255,255,255,0.05);border-radius:2px;margin-top:4px"><div id="bat-bar" style="height:100%;width:85%;background:var(--gr);border-radius:2px;transition:width 1s"></div></div>
+    </div>
+
+    <div style="border-top:1px solid rgba(0,229,255,0.08);padding-top:8px;margin-top:4px">
+      <div style="font-size:7px;color:var(--t2);letter-spacing:.14em;margin-bottom:6px">SUBSISTEMAS — ESTADO RÁPIDO</div>
+      <div class="sbar-mod"><div class="sbar-mod-lbl">OBC</div><div class="sbar-mod-trk"><div class="sbar-mod-fill" style="width:99%;background:var(--gr)"></div></div><div class="sbar-mod-val">OK</div></div>
+      <div class="sbar-mod"><div class="sbar-mod-lbl">EPS</div><div class="sbar-mod-trk"><div class="sbar-mod-fill" style="width:95%;background:var(--gr)"></div></div><div class="sbar-mod-val">OK</div></div>
+      <div class="sbar-mod"><div class="sbar-mod-lbl">ADCS</div><div class="sbar-mod-trk"><div class="sbar-mod-fill" style="width:100%;background:var(--gr)"></div></div><div class="sbar-mod-val">OK</div></div>
+      <div class="sbar-mod"><div class="sbar-mod-lbl">RF</div><div class="sbar-mod-trk"><div class="sbar-mod-fill" id="s-rf" style="width:88%;background:var(--am)"></div></div><div class="sbar-mod-val" style="color:var(--am)">WARN</div></div>
+      <div class="sbar-mod"><div class="sbar-mod-lbl">PROP</div><div class="sbar-mod-trk"><div class="sbar-mod-fill" style="width:72%;background:var(--am)"></div></div><div class="sbar-mod-val" style="color:var(--am)">WARN</div></div>
+      <div class="sbar-mod"><div class="sbar-mod-lbl">TT&amp;C</div><div class="sbar-mod-trk"><div class="sbar-mod-fill" style="width:100%;background:var(--gr)"></div></div><div class="sbar-mod-val">OK</div></div>
+    </div>
+  </div>
+
+  <div class="ctrl">
+    <div class="hint">🖱 Click Izq: Rotar | Click Der: Pan | 2xClick: Auto</div>
+    <div class="spd-row">
+      <span>Velocidad:</span>
+      <input type="range" min="0.3" max="6" value="1" step="0.1" id="spd" oninput="SIM.speed=+this.value;document.getElementById('spd-v').textContent=SIM.speed.toFixed(1)+'×'">
+      <span id="spd-v" style="color:var(--cy);min-width:28px">1.0×</span>
+    </div>
+    <div class="btn-row">
+      <button class="btn b-am" id="b-launch" onclick="SIM.start()">▶ LANZAR</button>
+      <button class="btn b-cy" id="b-pause" onclick="SIM.pause()" style="display:none">⏸ PAUSA</button>
+      <button class="btn b-rd" id="b-abort" onclick="SIM.abort()" style="display:none">■ ABORT</button>
+      <button class="btn b-cy b-sm" onclick="SIM.nextCam()">⟲ CÁMARA</button>
+      <button class="btn b-cy b-sm" id="b-reset" onclick="SIM.reset()" style="display:none">↺ RESET</button>
+    </div>
+    <div class="tg">
+      <div class="tg-item"><div class="tg-l">FASE</div><div class="tg-v" id="tg-f" style="font-size:10px">PRE</div></div>
+      <div class="tg-item"><div class="tg-l">ESTADO</div><div class="tg-v" id="tg-s" style="font-size:10px;color:var(--gr)">OK</div></div>
+      <div class="tg-item"><div class="tg-l">TT&C</div><div class="tg-v" id="tg-t" style="font-size:10px;color:var(--t2)">--</div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// ════════════════════════════════════════════════════
+//  MISSION DATA
+// ════════════════════════════════════════════════════
+const LAUNCH=[
+  {id:'pre',  label:'Pre-Lanzamiento',     time:'T − 05:00',
+   mini:'Verificación go/no-go — presurización LOX/LH₂ — carga datos INS',
+   desc:'Ariane 6 (A64) aguarda en ELA-4, Kourou, Guyana Francesa (5.2°N). Se realizan los controles finales: presurización de los tanques de LOX y LH₂, carga del perfil de vuelo al navegador inercial (INS), y la secuencia de go/no-go con todos los equipos. Hay 530 toneladas de cohete listas para despegar. La Tierra gira a 460 m/s en el ecuador: ese bono gratuito es por qué se lanza desde Kourou.',
+   tags:['Masa: 530,000 kg','LOX/LH₂: press.','INS: ON','Estado: GO ✓']},
+  {id:'ign',  label:'¡IGNICIÓN! — Despegue',time:'T + 0:00',
+   mini:'Empuje 1,300 kN — gatos liberados — cohete asciende',
+   desc:'Los 4 boosters sólidos P120C y el motor criogénico Vulcain 2+ se encienden simultáneamente. El empuje de 1,300 kN supera el peso de 530 t (relación T/W=1.35) y los gatos de sujeción se liberan. El cohete sube verticalmente los primeros 10 segundos para alejarse de la torre, luego comienza el programa de guiado automático.',
+   tags:['Empuje: 1,300 kN','T/W: 1.35','Acc: +1.2g','Ignición: LOX+LH₂+HTPB']},
+  {id:'gt',   label:'Giro de Gravedad',    time:'T + 0:12',
+   mini:'Maniobra pitch-over hacia el Este — aprovecha rotación terrestre',
+   desc:'El cohete ejecuta el "gravity turn" inclinándose hacia el Este. Esta maniobra combina la trayectoria de ascenso con la velocidad orbital, minimizando el combustible necesario. Desde Kourou la rotación terrestre aporta 460 m/s "gratis". El sistema de guiado inercial (INS) con actualización GPS controla la trayectoria con precisión centimétrica.',
+   tags:['Inclinación: 10°E','Alt: 3–10 km','Vel: 0.5 km/s','Guiado: INS+GPS']},
+  {id:'mxq',  label:'MAX-Q — Presión Dinámica Máx.',time:'T + 1:20',
+   mini:'q=½ρv² máximo — estrés aerodinámico pico — throttle −15%',
+   desc:'MAX-Q es el momento de mayor tensión estructural. La presión dinámica (q = ½ρv²) alcanza su máximo a ~12 km de altitud cuando la densidad del aire y la velocidad se combinan en su punto crítico (≈80 kPa). Para proteger la estructura del cohete, los motores reducen su empuje un 15% durante 8 segundos. Superado el MAX-Q, vuelven al 100%.',
+   tags:['Alt: 12 km','Vel: 1.5 km/s','q = 80 kPa','Throttle: −15%']},
+  {id:'bst',  label:'Separación Boosters P120C',time:'T + 2:30',
+   mini:'4 × P120C agotados — pirotécnicos los eyectan — caen al Atlántico',
+   desc:'Los 4 boosters sólidos P120C han quemado 568 toneladas de propelente sólido HTPB en 135 segundos. Cargas pirotécnicas los separan con precisión controlada. La masa del vehículo cae en 570 toneladas. El Vulcain 2+ ahora opera con mayor eficiencia en la atmósfera delgada (Isp = 432 s). Los boosters caen 500 km al Este, hacia el Atlántico.',
+   tags:['Alt: 65 km','Vel: 2.8 km/s','−570 t de masa','Isp Vulcain: 432 s']},
+  {id:'fai',  label:'Separación del Fairing',time:'T + 3:30',
+   mini:'Carcasa protectora se divide — satélite expuesto al espacio',
+   desc:'La carcasa protectora (fairing) de 5.4 m de diámetro se divide en dos mitades mediante pistones pirotécnicos. Por encima de 120 km la atmósfera es casi inexistente (p < 0.01 Pa) y el fairing solo es peso muerto (4,500 kg). SATCOM-X1 queda expuesto al espacio exterior por primera vez. La temperatura varía entre −150°C (sombra) y +120°C (sol directo).',
+   tags:['Alt: 120 km','Vel: 3.5 km/s','Masa lib: −4,500 kg','Temp: ±150°C']},
+  {id:'meco', label:'MECO — Motor Principal Apagado',time:'T + 8:30',
+   mini:'Vulcain 2+ apagado — parking orbit circular 250 km — Vinci en espera',
+   desc:'MECO (Main Engine Cut-Off): el Vulcain 2+ se apaga tras consumir 150 toneladas de LOX/LH₂. El vehículo está ahora en una órbita de estacionamiento circular (parking orbit) a 250 km de altitud y 7.8 km/s de velocidad. El propulsor superior Vinci (encendible múltiples veces en vacío, Isp=465 s) se prepara para elevar el apogeo hasta los 35,786 km.',
+   tags:['Alt: 250 km','Vel: 7.8 km/s','Parking orbit: ✓','Vinci: en espera']},
+  {id:'gto',  label:'Inserción GTO — 1° Enc. Vinci',time:'T + 9:00',
+   mini:'Órbita elíptica GTO: perigeo 250 km / apogeo 35,786 km',
+   desc:'El motor Vinci se enciende por 5 minutos. Su alto Isp de 465 s en vacío eleva el apogeo hasta los 35,786 km creando la Órbita de Transferencia Geoestacionaria (GTO): una elipse con perigeo a 250 km y apogeo a 35,786 km. El satélite viajará 5.5 horas en esta órbita elíptica antes del segundo encendido en el apogeo. Verás la órbita elíptica en amarillo en el visor 3D.',
+   tags:['Perigeo: 250 km','Apogeo: 35,786 km','Isp Vinci: 465 s','Enc.: 5 min']},
+  {id:'apo',  label:'Apogeo — 2° Enc. Vinci (Hohmann)',time:'T + 5h 40m',
+   mini:'Maniobra de Hohmann — circularización GEO — ΔV = 1,830 m/s',
+   desc:'El satélite llega al APOGEO de la GTO (punto más alejado, 35,786 km). En el apogeo la velocidad orbital es mínima (1.6 km/s), y es el lugar más eficiente termodinámicamente para encender los motores (maniobra de Hohmann). El Vinci se enciende 8.5 minutos quemando ΔV=1,830 m/s para circularizar la órbita. La GTO elíptica se convierte en la GEO circular perfecta a 35,786 km.',
+   tags:['Alt: 35,786 km','ΔV: 1,830 m/s','Maniob: Hohmann','Enc: 8.5 min']},
+  {id:'sep',  label:'¡SEPARACIÓN del Satélite!',time:'T + 5h 50m',
+   mini:'Marman clamp libera SATCOM-X1 — OBC arranca — sun sensors activos',
+   desc:'¡SEPARACIÓN! SATCOM-X1 es liberado del lanzador mediante el mecanismo Marman clamp ring con una velocidad relativa de 0.3 m/s. El satélite da pequeñas rotaciones inerciales. Los sun sensors detectan la actitud automáticamente. El computador OBC (LEON3 Rad-Hard) arranca el sistema operativo RTEMS y el software de vuelo nominal. ¡El satélite está libre en órbita!',
+   tags:['Órbita: GEO 35,786 km','Vel sep: 0.3 m/s','OBC: BOOT ✓','Sun sensors: ON']},
+  {id:'dep',  label:'Despliegue — Paneles & TT&C',time:'T + 6h 00m',
+   mini:'Paneles GaAs 32.4m — 10.8 kW generados — Primer contacto TT&C confirmado',
+   desc:'En 15 minutos ocurre la secuencia de despliegue: los dos brazos de paneles solares GaAs Triple-Unión se extienden a 32.4 m de envergadura y generan 10.8 kW. El ADCS estabiliza el satélite en los 3 ejes usando ruedas de reacción y star trackers. La antena TT&C omnidireccional en S-Band (2 GHz) establece el PRIMER CONTACTO con GS-01 Kourou. Latencia: 239.6 ms. SATCOM-X1 es OPERACIONAL.',
+   tags:['EPS: 10.8 kW ✓','ADCS: 3-axis stab.','TT&C: LINK ✓','Latencia: 239.6 ms']},
+];
+
+const ORBIT=[
+  {id:'o1',label:'¿Por qué 35,786 km?',time:'Altura GEO',
+   mini:'Período orbital = rotación Tierra = satélite aparece "fijo" en el cielo',
+   desc:'A 35,786 km, el período kepleriano T = 2π√(a³/μ) = 23h 56m 4s coincide exactamente con la rotación sidérea de la Tierra. El satélite parece FIJO en el cielo. Por eso tu antena parabólica de TV satelital nunca necesita moverse. Esta altura se llama "cinturón de Clarke" en honor a Arthur C. Clarke que la predijo en 1945.',
+   tags:['Alt: 35,786 km','T = 23h 56m 4s','Vel: 3.07 km/s','Incl: 0.04°']},
+  {id:'o2',label:'Mantenimiento Estación N/S',time:'Cada 14 días',
+   mini:'Luna y Sol inclinan la órbita 0.75°/año — motores iónicos la corrigen',
+   desc:'La Luna y el Sol ejercen fuerzas de marea gravitacionales que inclinan gradualmente la órbita del satélite (0.75°/año). Sin corrección, el satélite deriva hacia los "puntos de Laplace" a ±75° longitud. Cada 2 semanas, los motores iónicos Hall-Effect SPT-100 se encienden ~45 min ejecutando la maniobra NSSK (North-South Station Keeping). Se consumen apenas 8 kg de xenón/año.',
+   tags:['ΔV N/S: 45 m/s/año','Hall SPT-100 ×4','Xe: 8 kg/año','Prec: ±0.05°']},
+  {id:'o3',label:'Mantenimiento Estación E/W',time:'Cada 30 días',
+   mini:'Achatamiento terrestre J₂₂ empuja al satélite — corrección de longitud',
+   desc:'La Tierra no es esférica: su achatamiento en los polos crea gradientes gravitacionales descritos por el coeficiente J₂₂. Estos gradientes empujan los satélites GEO hacia puntos de equilibrio estable en 75°E y 105°W. Las maniobras EWSK (East-West Station Keeping) requieren apenas 2 m/s/año de ΔV para mantener la longitud 72.5°E con precisión de ±0.05°.',
+   tags:['ΔV E/O: 2 m/s/año','Prec: ±0.05°','Long: 72.5°E','Coef: J₂₂']},
+  {id:'o4',label:'Eclipse Solar — Baterías Activas',time:'Equinoccios (mar/sep)',
+   mini:'Tierra eclipsa el Sol 72 min/noche — baterías Li-ion toman el control',
+   desc:'Durante los equinoccios, la Tierra eclipsa el Sol durante máximo 72 minutos/noche por 45 días consecutivos. Los paneles solares producen 0 W. Las baterías Li-ion de 200 Ah (5,600 Wh) entran en servicio automáticamente, manteniendo los 10.8 kW para todos los subsistemas. La profundidad de descarga máxima es 35% para preservar la vida útil. El usuario no percibe ninguna interrupción.',
+   tags:['Eclipse máx: 72 min','Batería: 200 Ah','DOD máx: 35%','0 interrupción']},
+  {id:'o5',label:'Cobertura Global — Footprint',time:'Continuo 24/7',
+   mini:'Un solo satélite GEO cubre el 42% de la Tierra — millones de usuarios',
+   desc:'Desde 35,786 km, un satélite GEO tiene visibilidad de ~42% de la superficie terrestre (hasta ±75° de latitud desde su longitud). SATCOM-X1 en 72.5°E cubre Europa, Medio Oriente, Asia del Sur y África del Norte. Con EIRP = 52.4 dBW y 48 transpondedores Ku-Band de 36 MHz, puede servir TV-DTH, VSAT, internet satelital y comunicaciones gubernamentales simultáneamente.',
+   tags:['Cobertura: 42% Tierra','EIRP: 52.4 dBW','48 × Ku transp.','Latencia: 240 ms']},
+  {id:'o6',label:'Fin de Vida — Órbita Cementerio',time:'Año 15',
+   mini:'Xenón agotado → sube 300 km sobre GEO → libera posición orbital valiosa',
+   desc:'Al año 15 el xenón se agota. Con el propelente residual (~5 kg), se ejecuta la maniobra de "graveyard orbit" exigida por la ITU: el satélite sube 300 km sobre la GEO (a 36,086 km) liberando la preciosa posición orbital 72.5°E. En esa "órbita cementerio" permanecerá miles de años sin afectar satélites activos. Un sucesor SATCOM-X2 ocupará inmediatamente la posición.',
+   tags:['ΔV: 11 m/s','Alt: 36,086 km','ITU: cumplido ✓','>1000 años vida']},
+];
+
+// ════════════════════════════════════════════════════
+//  THREE.JS — SCENE SETUP
+// ════════════════════════════════════════════════════
+let scene, camera, renderer, clock, controls;
+let earthGrp, rocketGrp, coreGrp, upperStageGrp, boosterGrp, fairingGrp, launchPadGrp;
+let satGrp, orbitRing, gtoRing, trailLine, signalLine, exhaustMesh, boosterExhaust, vinciExhaust;
+let padSmokeMesh; // Pad smoke particles
+let exPos, exVel, exLife, boosterExPos, boosterExVel, boosterExLife, vinciExPos, vinciExVel, vinciExLife;
+let padSmokePos, padSmokeVel, padSmokeLife;
+
+const R_EARTH = 6.371;        // scene units (representing km scale)
+const R_GEO   = 42.164;       // 6.371 + 35.786 (scaled down: GEO at 42 units)
+const SCALE   = 1;
+
+// ── Camera target objects (lerp targets) ──
+let camTarget   = new THREE.Vector3(0, 0, 0);
+let camLookAt   = new THREE.Vector3(0, 5, 0);
+
+function initScene() {
+  const wrap = document.getElementById('c3d-wrap');
+  renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c3d'), antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x020913);
+
+  camera = new THREE.PerspectiveCamera(50, wrap.clientWidth / wrap.clientHeight, 0.05, 100000);
+
+  // START CAMERA: zoomed out to see full rocket on pad
+  camera.position.set(28, 10, 28);
+  camera.lookAt(0, 8, 0);
+  camTarget.set(28, 10, 28);
+  camLookAt.set(0, 8, 0);
+
+  clock = new THREE.Clock();
+
+  // LIGHTS
+  scene.add(new THREE.AmbientLight(0x0A1830, 1.2));
+  const sun = new THREE.DirectionalLight(0xFFEEDD, 3.5);
+  sun.position.set(500, 200, 300);
+  sun.castShadow = true;
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight(0x102040, 0.8);
+  fill.position.set(-500, -100, -300);
+  scene.add(fill);
+  // Dynamic rocket thrust light
+  window.thrustLight = new THREE.PointLight(0xFF6600, 0, 150);
+  window.thrustLight.position.set(0, -3, 0);
+  scene.add(window.thrustLight);
+
+  buildStars();
+  buildEarth();
+  buildRocket();
+  buildSatellite();
+  buildOrbits();
+  buildSignal();
+
+  window.addEventListener('resize', () => {
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  });
+
+  // ── ORBIT CONTROLS ──
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.05;
+  controls.minDistance = 2;
+  controls.maxDistance = 1500;
+  
+  // Cuando el usuario mueve el ratón, pasamos a modo libre
+  controls.addEventListener('start', () => {
+    SIM.manualRotation = true;
+  });
+  
+  // Doble click para restaurar la cámara cinematográfica
+  document.getElementById('c3d').addEventListener('dblclick', () => {
+    SIM.manualRotation = false;
+  });
+
+}
+
+// ── STARFIELD ──
+function buildStars() {
+  const N = 12000;
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+    const r = 5000 + Math.random() * 15000;
+    pos[i*3]   = r * Math.sin(ph) * Math.cos(th);
+    pos[i*3+1] = r * Math.sin(ph) * Math.sin(th);
+    pos[i*3+2] = r * Math.cos(ph);
+    col[i*3] = 0.75; col[i*3+1] = 0.85 + Math.random() * 0.15; col[i*3+2] = 1.0;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 2.5, vertexColors: true, transparent: true, opacity: 0.85, sizeAttenuation: true })));
+}
+
+// ── EARTH ──
+function buildEarth() {
+  earthGrp = new THREE.Group();
+  earthGrp.name = 'earthGrp';
+
+  // Earth sphere with shader
+  const eMat = new THREE.ShaderMaterial({
+    uniforms: { uSun: { value: new THREE.Vector3(1, .3, .5).normalize() } },
+    vertexShader: `
+      varying vec3 vN; varying vec2 vUV;
+      void main(){ vN=normalize(normalMatrix*normal); vUV=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: `
+      uniform vec3 uSun; varying vec3 vN; varying vec2 vUV;
+      float rnd(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+      float sn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+        return mix(mix(rnd(i),rnd(i+vec2(1,0)),f.x),mix(rnd(i+vec2(0,1)),rnd(i+vec2(1)),f.x),f.y);}
+      float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=sn(p)*a;p*=2.;a*=.5;}return v;}
+      void main(){
+        float d=max(0.,dot(vN,uSun)); float lat=abs(vUV.y-.5)*2.;
+        float cn=fbm(vUV*5.+1.3); float lm=smoothstep(.47,.54,cn);
+        float pm=smoothstep(.75,.9,lat);
+        vec3 col=mix(vec3(.04,.20,.52),vec3(.07,.32,.62),fbm(vUV*14.)*.5);
+        col=mix(col,vec3(.16,.40,.13),lm*(1.-pm));
+        col=mix(col,mix(vec3(.52,.40,.16),vec3(.16,.40,.13),fbm(vUV*8.)),smoothstep(.38,.68,lat)*lm*(1.-pm)*.6);
+        col=mix(col,vec3(.84,.92,.98),pm);
+        float cities=fbm(vUV*20.)*fbm(vUV*35.+3.1)*(1.-d)*lm*3.;
+        col=col*(d*.9+.15)+vec3(1.,.9,.5)*smoothstep(.25,.5,cities)*.3;
+        float spec=pow(max(0.,dot(vN,normalize(uSun+vec3(0,0,1)))),85.)*(1.-lm)*.55;
+        col+=vec3(spec); col=mix(col,vec3(.1,.44,1.),pow(1.-max(0.,dot(vN,vec3(0,0,1))),2.5)*.72);
+        gl_FragColor=vec4(col,1.);}` });
+
+  const earthMesh = new THREE.Mesh(new THREE.SphereGeometry(R_EARTH, 72, 72), eMat);
+  earthGrp.add(earthMesh);
+
+  // Atmosphere
+  const atmMat = new THREE.ShaderMaterial({
+    uniforms: { uSun: { value: new THREE.Vector3(1, .3, .5).normalize() } },
+    vertexShader: `varying vec3 vN; void main(){ vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: `uniform vec3 uSun; varying vec3 vN; void main(){
+      float rim=1.-max(0.,dot(vN,vec3(0,0,1))); float d=max(0.,dot(vN,uSun))*.4+.1;
+      gl_FragColor=vec4(vec3(.1,.46,1.)*d,pow(rim,3.)*.7);}`,
+    transparent: true, side: THREE.FrontSide, depthWrite: false, blending: THREE.AdditiveBlending
+  });
+  earthGrp.add(new THREE.Mesh(new THREE.SphereGeometry(R_EARTH + 0.28, 48, 48), atmMat));
+  
+  // Earth visible during launch too — positioned below pad
+  earthGrp.visible = true;
+  earthGrp.position.set(0, -R_EARTH - 3.7, 0); // Below the launch pad
+  scene.add(earthGrp);
+}
+
+// ── ROCKET: Ariane 6 A64 ──
+function buildRocket() {
+  rocketGrp = new THREE.Group();
+  coreGrp = new THREE.Group();
+  upperStageGrp = new THREE.Group();
+  launchPadGrp = new THREE.Group();
+
+  rocketGrp.add(coreGrp);
+  rocketGrp.add(upperStageGrp);
+
+  const M = o => new THREE.MeshStandardMaterial(o);
+  const white  = M({ color: 0xDDDDCC, metalness: .5, roughness: .4 });
+  const dark   = M({ color: 0x1A2838, metalness: .85, roughness: .25 });
+  const orange = M({ color: 0xEE5500, metalness: .25, roughness: .55 });
+  const silver = M({ color: 0x8899AA, metalness: .9, roughness: .15 });
+  const red    = M({ color: 0xCC2200, metalness: .3, roughness: .6 });
+
+  const mk = (geo, mat, x, y, z) => {
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m;
+  };
+
+  // --- GENERATE UAH LOGO TEXTURE ---
+  const cvs = document.createElement('canvas');
+  cvs.width = 2048; cvs.height = 2048; // Aumentada resolución a 2K para máxima nitidez
+  const ctx = cvs.getContext('2d');
+  
+  // Fondo blanco puro
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, 2048, 2048);
+
+  // Activamos un suavizado de fuentes ultra limpio
+  ctx.textBaseline = 'middle';
+  
+  // Dibujamos el logo 4 veces alrededor del cilindro para verlo de todos lados
+  for(let i = 0; i < 4; i++) {
+    ctx.save();
+    ctx.translate(256 + 512 * i, 960); // Posición vertical ajustada a escala 2K
+    ctx.rotate(-Math.PI / 2); // De arriba a abajo
+    
+    // Recuadro rojo "U A H"
+    ctx.fillStyle = '#E60000';
+    ctx.fillRect(-760, -120, 420, 240);
+    
+    // Letras "U A H" gigantes
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'italic bold 116px "Arial Black", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('U A H', -550, 10);
+
+    // Separador negro grueso
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(-300, -120, 12, 240);
+
+    // "UNIVERSIDAD ALEJANDRO DE HUMBOLDT" - Alta Legibilidad
+    ctx.fillStyle = '#000000';
+    ctx.font = 'bold 84px "Arial Black", Arial, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('UNIVERSIDAD', -250, -70);
+    ctx.fillText('ALEJANDRO', -250, 20);
+    ctx.fillText('DE HUMBOLDT', -250, 110);
+    ctx.restore();
+  }
+  
+  const logoTex = new THREE.CanvasTexture(cvs);
+  try { logoTex.anisotropy = renderer.capabilities.getMaxAnisotropy(); } catch(e){}
+  
+  const logoMat = new THREE.MeshStandardMaterial({ 
+    map: logoTex, 
+    color: 0xffffff,
+    metalness: 0.1, 
+    roughness: 0.5 
+  });
+
+  // === CORE STAGE (body) ===
+  coreGrp.add(mk(new THREE.CylinderGeometry(.58, .63, 10, 32), logoMat, 0, 5, 0));   // main tank
+  // Red/white stripes
+  coreGrp.add(mk(new THREE.CylinderGeometry(.585, .585, .5, 32), red, 0, 9.2, 0));
+  coreGrp.add(mk(new THREE.CylinderGeometry(.585, .585, .5, 32), red, 0, 7.6, 0));
+  // Interstage
+  coreGrp.add(mk(new THREE.CylinderGeometry(.58, .58, .6, 32), dark, 0, 10.3, 0));
+
+  // === UPPER STAGE (Vinci engine section) ===
+  upperStageGrp.add(mk(new THREE.CylinderGeometry(.58, .58, 5, 32), white, 0, 13.3, 0));
+  upperStageGrp.add(mk(new THREE.CylinderGeometry(.78, .58, 1.0, 32), dark, 0, 16.3, 0));  // transition
+  upperStageGrp.add(mk(new THREE.ConeGeometry(.25, .8, 16), silver, 0, 10.6, 0)); // Vinci engine
+
+  // === AERODYNAMIC FAIRING (OGIVE SHAPE) ===
+  fairingGrp = new THREE.Group();
+  
+  // Textura generada con el nombre en la cofia
+  const cvsFairing = document.createElement('canvas');
+  cvsFairing.width = 512; cvsFairing.height = 512;
+  const ctxFairing = cvsFairing.getContext('2d');
+  ctxFairing.fillStyle = '#FFFFFF';
+  ctxFairing.fillRect(0, 0, 512, 512);
+  
+  for(let i = 0; i < 4; i++) {
+    ctxFairing.save();
+    ctxFairing.translate(64 + 128 * i, 256); 
+    ctxFairing.rotate(-Math.PI / 2);
+    ctxFairing.fillStyle = '#000000';
+    ctxFairing.font = '900 28px "Arial Black", Arial, sans-serif';
+    ctxFairing.textAlign = 'center';
+    ctxFairing.textBaseline = 'middle';
+    ctxFairing.fillText('ING. DANIEL', -10, -18);
+    ctxFairing.fillText('JIMENEZ', -10, 18);
+    ctxFairing.restore();
+  }
+  
+  const fairingTex = new THREE.CanvasTexture(cvsFairing);
+  try { fairingTex.anisotropy = renderer.capabilities.getMaxAnisotropy(); } catch(e){}
+  
+  const fairingMat = new THREE.MeshStandardMaterial({
+    map: fairingTex,
+    color: 0xffffff,
+    metalness: 0.1,
+    roughness: 0.5
+  });
+
+  const fPts = [];
+  // Cilindro recto base
+  for(let y = 0; y <= 3.5; y += 0.5) fPts.push(new THREE.Vector2(0.78, y));
+  // Curva de ogiva hacia la punta realística
+  for(let y = 0; y <= 3.2; y += 0.15) {
+    const r = 0.78 * Math.sqrt(1 - Math.pow(y / 3.2, 2.0));
+    fPts.push(new THREE.Vector2(r, y + 3.5));
+  }
+  fPts.push(new THREE.Vector2(0, 6.7)); // Punta fina
+  
+  const f1 = new THREE.Mesh(new THREE.LatheGeometry(fPts, 32, 0, Math.PI), fairingMat);
+  f1.position.set(0, 16.8, 0);
+  const f2 = new THREE.Mesh(new THREE.LatheGeometry(fPts, 32, Math.PI, Math.PI), fairingMat);
+  f2.position.set(0, 16.8, 0);
+  
+  fairingGrp.add(f1, f2);
+  upperStageGrp.add(fairingGrp);
+
+  // === BOOSTERS ===
+  boosterGrp = new THREE.Group();
+  [[-1.18, 0, 0], [1.18, 0, 0], [0, 0, -1.18], [0, 0, 1.18]].forEach(([bx, , bz]) => {
+    boosterGrp.add(mk(new THREE.CylinderGeometry(.31, .34, 6.5, 18), orange, bx, 4.5, bz));
+    boosterGrp.add(mk(new THREE.ConeGeometry(.31, 1.5, 18), orange, bx, 8.25, bz));
+    boosterGrp.add(mk(new THREE.CylinderGeometry(.22, .31, .8, 14), dark, bx, .9, bz)); // nozzle
+  });
+  rocketGrp.add(boosterGrp);
+
+  // === MAIN ENGINE BELLS ===
+  coreGrp.add(mk(new THREE.CylinderGeometry(.45, .64, 1.2, 20), dark, 0, -.6, 0));  // Vulcain bell
+  coreGrp.add(mk(new THREE.CylinderGeometry(.64, .64, .4, 20), silver, 0, .2, 0)); // engine base
+  [[-1.18, 0, 0], [1.18, 0, 0], [0, 0, -1.18], [0, 0, 1.18]].forEach(([bx, , bz]) => {
+    coreGrp.add(mk(new THREE.CylinderGeometry(.2, .31, .7, 12), dark, bx, .8, bz));
+  });
+
+  // === LAUNCH PAD ===
+  launchPadGrp.add(mk(new THREE.CylinderGeometry(4, 4.5, .7, 32), M({ color: 0x445566, metalness: .5, roughness: .6 }), 0, -.7, 0));
+  launchPadGrp.add(mk(new THREE.BoxGeometry(9, .4, 9), M({ color: 0x222233, metalness: .4, roughness: .8 }), 0, -1.15, 0));
+  
+  // Big Ground Plane to represent Earth's surface at the launch site
+  const groundGeo = new THREE.PlaneGeometry(800, 800);
+  const groundMat = new THREE.MeshStandardMaterial({ 
+    color: 0x112211, 
+    roughness: 0.9, 
+    metalness: 0.1 
+  });
+  const ground = new THREE.Mesh(groundGeo, groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -3.7;
+  
+  // Add a grid to make it look like a large launch complex facility
+  const gridHelper = new THREE.GridHelper(800, 100, 0x334433, 0x223322);
+  gridHelper.position.y = -3.65;
+  launchPadGrp.add(ground, gridHelper);
+
+  // Pad structure legs
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2;
+    launchPadGrp.add(mk(new THREE.BoxGeometry(.25, 3, .25), M({ color: 0x334455, metalness: .6 }), Math.cos(a) * 3.2, -2.2, Math.sin(a) * 3.2));
+  }
+  // Launch support arms
+  launchPadGrp.add(mk(new THREE.BoxGeometry(8.5, .15, .3), M({ color: 0x667788, metalness: .7 }), 0, 6, 0));
+  launchPadGrp.add(mk(new THREE.BoxGeometry(.3, .15, 8.5), M({ color: 0x667788, metalness: .7 }), 0, 6, 0));
+  
+  // === UMBILICAL LAUNCH TOWER ===
+  const towerGrp = new THREE.Group();
+  // Main vertical truss/structure
+  towerGrp.add(mk(new THREE.BoxGeometry(1.8, 25, 2.5), M({ color: 0x556677, metalness: .6, roughness: .4 }), -3.5, 11, 0));
+  // Tower base
+  towerGrp.add(mk(new THREE.BoxGeometry(2.6, 2, 3.5), M({ color: 0x334455, metalness: .8 }), -3.5, -.2, 0));
+  // Lightning mast at top
+  towerGrp.add(mk(new THREE.CylinderGeometry(.05, .15, 5, 8), silver, -3.5, 26, 0));
+  // Umbilical Swing Arms (connect to rocket)
+  towerGrp.add(mk(new THREE.BoxGeometry(2.5, .25, .8), dark, -1.8, 6, 0));
+  towerGrp.add(mk(new THREE.BoxGeometry(2.5, .25, .6), dark, -1.8, 14, 0));
+  towerGrp.add(mk(new THREE.BoxGeometry(2.5, .25, .6), dark, -1.8, 18.5, 0)); // Fairing level
+  // Add warning lights / details
+  towerGrp.add(mk(new THREE.BoxGeometry(.2, .2, .2), red, -2.5, 23, 1.3));
+  towerGrp.add(mk(new THREE.BoxGeometry(.2, .2, .2), red, -2.5, 12, 1.3));
+
+  launchPadGrp.add(towerGrp);
+
+  // Instead of adding to rocketGrp, add to scene so it stays on the ground!
+  scene.add(launchPadGrp);
+
+  // === EXHAUST PARTICLES ===
+  buildExhaust();
+
+  // POSITION: rocket sitting on pad at y=0 in world space
+  rocketGrp.position.set(0, 0, 0);
+  // Scale rocket and pad down for better viewport framing
+  rocketGrp.scale.setScalar(0.7);
+  launchPadGrp.scale.setScalar(0.7);
+  scene.add(rocketGrp);
+}
+
+function buildExhaust() {
+  // Main Vulcain engine exhaust (center)
+  const N = 1500;
+  exPos  = new Float32Array(N * 3);
+  exVel  = [];
+  exLife = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    exPos[i*3] = 0; exPos[i*3+1] = -1; exPos[i*3+2] = 0;
+    exVel.push({ x: (Math.random()-.5)*.6, y: -(Math.random()*4+1), z: (Math.random()-.5)*.6 });
+    exLife[i] = Math.random();
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(exPos, 3));
+  const mat = new THREE.PointsMaterial({ color: 0xFF6600, size: .8, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+  exhaustMesh = new THREE.Points(g, mat);
+  exhaustMesh.visible = false;
+  coreGrp.add(exhaustMesh); // Drop with coreGrp
+
+  // Vinci engine exhaust
+  const NV = 300;
+  vinciExPos  = new Float32Array(NV * 3);
+  vinciExVel  = [];
+  vinciExLife = new Float32Array(NV);
+  for (let i = 0; i < NV; i++) {
+    vinciExPos[i*3] = 0; vinciExPos[i*3+1] = 10.6; vinciExPos[i*3+2] = 0;
+    vinciExVel.push({ x: (Math.random()-.5)*.3, y: -(Math.random()*4+1), z: (Math.random()-.5)*.3 });
+    vinciExLife[i] = Math.random();
+  }
+  const gv = new THREE.BufferGeometry();
+  gv.setAttribute('position', new THREE.BufferAttribute(vinciExPos, 3));
+  const matV = new THREE.PointsMaterial({ color: 0x4488FF, size: 0.9, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+  vinciExhaust = new THREE.Points(gv, matV);
+  vinciExhaust.visible = false;
+  upperStageGrp.add(vinciExhaust);
+
+  // Booster engines exhaust (4 nozzles)
+  const NB = 800;
+  boosterExPos = new Float32Array(NB * 3 * 4); // 4 boosters
+  boosterExVel = [];
+  boosterExLife = new Float32Array(NB * 4);
+  const boosterPositions = [[-1.18, 0, 0], [1.18, 0, 0], [0, 0, -1.18], [0, 0, 1.18]];
+  
+  for (let b = 0; b < 4; b++) {
+    for (let i = 0; i < NB; i++) {
+      const idx = b * NB + i;
+      boosterExPos[idx*3] = boosterPositions[b][0];
+      boosterExPos[idx*3+1] = -1;
+      boosterExPos[idx*3+2] = boosterPositions[b][2];
+      boosterExVel.push({ x: (Math.random()-.5)*.5, y: -(Math.random()*3.5+0.8), z: (Math.random()-.5)*.5, boostIdx: b });
+      boosterExLife[idx] = Math.random();
+    }
+  }
+  
+  const gb = new THREE.BufferGeometry();
+  gb.setAttribute('position', new THREE.BufferAttribute(boosterExPos, 3));
+  const matB = new THREE.PointsMaterial({ color: 0xFFAA00, size: .6, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+  boosterExhaust = new THREE.Points(gb, matB);
+  boosterExhaust.visible = false;
+  rocketGrp.add(boosterExhaust);
+
+  // === PAD SMOKE / STEAM (LOX venting + ignition cloud) ===
+  const NS = 2000;
+  padSmokePos = new Float32Array(NS * 3);
+  padSmokeVel = [];
+  padSmokeLife = new Float32Array(NS);
+  for (let i = 0; i < NS; i++) {
+    padSmokePos[i*3] = (Math.random() - 0.5) * 4;
+    padSmokePos[i*3+1] = -2 + Math.random() * 3;
+    padSmokePos[i*3+2] = (Math.random() - 0.5) * 4;
+    padSmokeVel.push({ 
+      x: (Math.random() - 0.5) * 3, 
+      y: Math.random() * 2 + 0.5, 
+      z: (Math.random() - 0.5) * 3 
+    });
+    padSmokeLife[i] = Math.random();
+  }
+  const gs = new THREE.BufferGeometry();
+  gs.setAttribute('position', new THREE.BufferAttribute(padSmokePos, 3));
+  const matS = new THREE.PointsMaterial({ 
+    color: 0xCCCCCC, size: 2.5, transparent: true, opacity: 0.35, 
+    blending: THREE.NormalBlending, depthWrite: false, sizeAttenuation: true 
+  });
+  padSmokeMesh = new THREE.Points(gs, matS);
+  padSmokeMesh.visible = false;
+  scene.add(padSmokeMesh);
+}
+
+// ═══ FIXED: tickExhaust — properly structured with no nesting bugs ═══
+function tickExhaust(dt, strength, throttle) {
+  throttle = throttle || 1.0;
+  
+  // ── 1) Main Vulcain engine exhaust ──
+  const N = exPos.length / 3;
+  for (let i = 0; i < N; i++) {
+    exLife[i] -= dt * 1.8;
+    if (exLife[i] <= 0) {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.random() * 0.5;
+      exPos[i*3]   = Math.cos(a) * r;
+      exPos[i*3+1] = -1;
+      exPos[i*3+2] = Math.sin(a) * r;
+      const yspd = -(Math.random()*5+2) * strength * throttle;
+      exVel[i] = { x: Math.cos(a) * (Math.random()+0.5), y: yspd, z: Math.sin(a) * (Math.random()+0.5) };
+      exLife[i] = 1;
+    } else {
+      exPos[i*3]   += exVel[i].x * dt * 0.95;
+      exPos[i*3+1] += exVel[i].y * dt;
+      exPos[i*3+2] += exVel[i].z * dt * 0.95;
+    }
+  }
+  exhaustMesh.geometry.attributes.position.needsUpdate = true;
+  const h = 0.06 + Math.sin(Date.now() * 0.005) * 0.02;
+  exhaustMesh.material.color.setHSL(h, 1, 0.55);
+  exhaustMesh.material.size = (0.6 + Math.sin(Date.now() * 0.003) * 0.3) * throttle;
+  
+  // Update thrust light
+  if (window.thrustLight) {
+    window.thrustLight.intensity = strength * throttle * 8;
+    const rocketWorldPos = new THREE.Vector3();
+    rocketGrp.getWorldPosition(rocketWorldPos);
+    window.thrustLight.position.set(rocketWorldPos.x, rocketWorldPos.y - 3, rocketWorldPos.z);
+  }
+
+  // ── 2) Booster exhaust ──
+  if (boosterExhaust && boosterExhaust.visible) {
+    const NB_PER = boosterExPos.length / 12; // particles per booster
+    const totalB = NB_PER * 4;
+    for (let i = 0; i < totalB; i++) {
+      boosterExLife[i] -= dt * 2;
+      if (boosterExLife[i] <= 0) {
+        const b = Math.floor(i / NB_PER);
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.random() * 0.4;
+        const bPos = [[-1.18, 0, 0], [1.18, 0, 0], [0, 0, -1.18], [0, 0, 1.18]][b];
+        boosterExPos[i*3]   = bPos[0] + Math.cos(a) * r;
+        boosterExPos[i*3+1] = -1;
+        boosterExPos[i*3+2] = bPos[2] + Math.sin(a) * r;
+        const yspd = -(Math.random()*4+1.5) * strength * throttle;
+        boosterExVel[i] = { x: Math.cos(a) * (Math.random()+0.3), y: yspd, z: Math.sin(a) * (Math.random()+0.3) };
+        boosterExLife[i] = 1;
+      } else {
+        boosterExPos[i*3]   += boosterExVel[i].x * dt * 0.9;
+        boosterExPos[i*3+1] += boosterExVel[i].y * dt;
+        boosterExPos[i*3+2] += boosterExVel[i].z * dt * 0.9;
+      }
+    }
+    boosterExhaust.geometry.attributes.position.needsUpdate = true;
+    const hB = 0.05 + Math.sin(Date.now() * 0.006) * 0.015;
+    boosterExhaust.material.color.setHSL(hB, 1, 0.6);
+    boosterExhaust.material.size = (0.5 + Math.sin(Date.now() * 0.004) * 0.25) * throttle;
+  }
+
+  // ── 3) Vinci exhaust ──
+  if (vinciExhaust && vinciExhaust.visible) {
+    const NV = vinciExPos.length / 3;
+    for (let i = 0; i < NV; i++) {
+      vinciExLife[i] -= dt * 2.5;
+      if (vinciExLife[i] <= 0) {
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.random() * 0.15;
+        vinciExPos[i*3]   = Math.cos(a) * r;
+        vinciExPos[i*3+1] = 10.6;
+        vinciExPos[i*3+2] = Math.sin(a) * r;
+        const yspd = -(Math.random()*4+1) * strength;
+        vinciExVel[i] = { x: Math.cos(a) * (Math.random()+0.3), y: yspd, z: Math.sin(a) * (Math.random()+0.3) };
+        vinciExLife[i] = 1;
+      } else {
+        vinciExPos[i*3]   += vinciExVel[i].x * dt * 0.9;
+        vinciExPos[i*3+1] += vinciExVel[i].y * dt;
+        vinciExPos[i*3+2] += vinciExVel[i].z * dt * 0.9;
+      }
+    }
+    vinciExhaust.geometry.attributes.position.needsUpdate = true;
+    const hV = 0.55 + Math.sin(Date.now() * 0.005) * 0.05; // blueish
+    vinciExhaust.material.color.setHSL(hV, 1, 0.7);
+    vinciExhaust.material.size = 0.7 + Math.sin(Date.now() * 0.003) * 0.2;
+  }
+}
+
+// ── Pad smoke tick ──
+function tickPadSmoke(dt) {
+  if (!padSmokeMesh || !padSmokeMesh.visible) return;
+  const NS = padSmokePos.length / 3;
+  for (let i = 0; i < NS; i++) {
+    padSmokeLife[i] -= dt * 0.6;
+    if (padSmokeLife[i] <= 0) {
+      padSmokePos[i*3] = (Math.random() - 0.5) * 5;
+      padSmokePos[i*3+1] = -2 + Math.random() * 2;
+      padSmokePos[i*3+2] = (Math.random() - 0.5) * 5;
+      padSmokeVel[i] = {
+        x: (Math.random() - 0.5) * 4,
+        y: Math.random() * 3 + 1,
+        z: (Math.random() - 0.5) * 4
+      };
+      padSmokeLife[i] = 1;
+    } else {
+      padSmokePos[i*3]   += padSmokeVel[i].x * dt;
+      padSmokePos[i*3+1] += padSmokeVel[i].y * dt;
+      padSmokePos[i*3+2] += padSmokeVel[i].z * dt;
+      // Smoke expands outward as it rises
+      padSmokeVel[i].x *= 1.003;
+      padSmokeVel[i].z *= 1.003;
+    }
+  }
+  padSmokeMesh.geometry.attributes.position.needsUpdate = true;
+  // Fade smoke opacity based on how long since ignition
+  padSmokeMesh.material.opacity = Math.min(0.5, 0.1 + SIM.padSmokeIntensity * 0.4);
+}
+
+// ── SATELLITE ──
+function buildSatellite() {
+  satGrp = new THREE.Group();
+  const M = o => new THREE.MeshStandardMaterial(o);
+
+  // Main body - larger
+  satGrp.add(new THREE.Mesh(new THREE.BoxGeometry(2, 2.5, 2), M({ color: 0x1C2A3C, metalness: .7, roughness: .4 })));
+
+  // Solar panels - larger and more visible
+  const pm = M({ color: 0x1E5AD8, metalness: .55, roughness: .3, emissive: 0x0A2A70, emissiveIntensity: .6 });
+  const pL = new THREE.Mesh(new THREE.BoxGeometry(7, .12, 2), pm);
+  pL.position.set(-4, 0.5, 0);
+  pL.scale.x = 0.01; // Start retracted
+  satGrp.add(pL);
+  
+  const pR = new THREE.Mesh(new THREE.BoxGeometry(7, .12, 2), pm);
+  pR.position.set(4, 0.5, 0);
+  pR.scale.x = 0.01; // Start retracted
+  satGrp.add(pR);
+
+  // Grid lines on panels
+  const lm = new THREE.LineBasicMaterial({ color: 0x0A3060, transparent: true, opacity: .95, linewidth: 2 });
+  for (let panel of [pL, pR]) {
+    for (let xo = -3; xo <= 3; xo += 1.5) {
+      const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(xo, 0, -1), new THREE.Vector3(xo, 0, 1)]);
+      panel.add(new THREE.Line(g, lm));
+    }
+    for (let zo = -1; zo <= 1; zo += 0.5) {
+      const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-3.5, 0, zo), new THREE.Vector3(3.5, 0, zo)]);
+      panel.add(new THREE.Line(g, lm));
+    }
+  }
+  satGrp.panelL = pL;
+  satGrp.panelR = pR;
+  satGrp.panelsDeployed = 0; // 0→1 animation progress
+  upperStageGrp.add(satGrp);
+  
+  // Panel booms
+  [-.8, .8].forEach(x => {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 1.5, 8), M({ color: 0x445566, metalness: .9 }));
+    b.rotation.z = Math.PI / 2; b.position.x = x; satGrp.add(b);
+  });
+
+  // MLI foil
+  satGrp.add(new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.6, 2.2), M({ color: 0xD8B820, metalness: .95, roughness: .04, transparent: true, opacity: .25 })));
+
+  // Dish antenna - bigger
+  const dMat = M({ color: 0xCCDDEE, metalness: .8, roughness: .2, side: THREE.DoubleSide });
+  const dish = new THREE.Mesh(new THREE.CircleGeometry(1.2, 48, 0, Math.PI * 1.5), dMat);
+  dish.position.set(0, 2, 0); dish.rotation.x = Math.PI / 2; satGrp.add(dish);
+  
+  const drim = new THREE.Mesh(new THREE.TorusGeometry(1.2, .04, 10, 50, Math.PI * 1.5), M({ color: 0xAABBCC, metalness: .9 }));
+  drim.position.set(0, 2, 0); drim.rotation.x = Math.PI / 2; satGrp.add(drim);
+  
+  // Feed
+  const feed = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.5, 8), M({ color: 0x99AABB, metalness: .9 }));
+  feed.position.set(0, 2.5, .8); feed.rotation.x = .4; satGrp.add(feed);
+  
+  satGrp.add((() => { const s = new THREE.Mesh(new THREE.SphereGeometry(.15, 16, 16), M({ color: 0x00E5FF, emissive: 0x00C0E0, emissiveIntensity: 1 })); s.position.set(0, 3.2, 1.2); return s; })());
+
+  // TT&C antenna
+  const ttc = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1.4, 8), M({ color: 0x44DD88, emissive: 0x2DB860, emissiveIntensity: .7 }));
+  ttc.position.set(-.8, 1.5, 0); satGrp.add(ttc);
+
+  // Thrusters - ion propulsion
+  [[.7, -1.3, .7], [-.7, -1.3, .7], [.7, -1.3, -.7], [-.7, -1.3, -.7]].forEach(([x, y, z]) => {
+    satGrp.add((() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.1, .15, .35, 12), M({ color: 0x334455, metalness: .9 })); m.position.set(x, y, z); return m; })());
+  });
+
+  // Ion glows
+  satGrp.ionGlows = [];
+  [[.7, -1.4, .7], [-.7, -1.4, .7], [.7, -1.4, -.7], [-.7, -1.4, -.7]].forEach(([x, y, z]) => {
+    const g = new THREE.Mesh(new THREE.SphereGeometry(.18, 16, 16), M({ color: 0x6699FF, emissive: 0x4466FF, emissiveIntensity: 3, transparent: true, opacity: .8 }));
+    g.position.set(x, y, z); g.visible = false; satGrp.add(g); satGrp.ionGlows.push(g);
+  });
+
+  // Scale slightly smaller than full size but still visible
+  satGrp.scale.setScalar(1.2);
+  satGrp.visible = false;
+}
+
+// ── ORBITS ──
+function buildOrbits() {
+  // GEO ring
+  const geo_pts = [];
+  for (let i = 0; i <= 256; i++) { const a = i / 256 * Math.PI * 2; geo_pts.push(new THREE.Vector3(Math.cos(a) * R_GEO, 0, Math.sin(a) * R_GEO)); }
+  orbitRing = new THREE.Line(new THREE.BufferGeometry().setFromPoints(geo_pts), new THREE.LineBasicMaterial({ color: 0x00E5FF, transparent: true, opacity: .28 }));
+  orbitRing.visible = false; scene.add(orbitRing);
+
+  // GTO ellipse
+  const gto_pts = [];
+  const a_gto = (35.786 + .250) / 2 + R_EARTH;
+  const e_gto = (35.786 - .250) / (35.786 + .250 + 2 * R_EARTH);
+  for (let i = 0; i <= 256; i++) {
+    const nu = i / 256 * Math.PI * 2;
+    const r = a_gto * (1 - e_gto * e_gto) / (1 + e_gto * Math.cos(nu));
+    gto_pts.push(new THREE.Vector3(Math.cos(nu) * r, 0, Math.sin(nu) * r));
+  }
+  gtoRing = new THREE.Line(new THREE.BufferGeometry().setFromPoints(gto_pts), new THREE.LineBasicMaterial({ color: 0xFFB800, transparent: true, opacity: .25 }));
+  gtoRing.visible = false; scene.add(gtoRing);
+
+  // Orbit trail
+  const tp = Array.from({ length: 200 }, () => new THREE.Vector3());
+  trailLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(tp), new THREE.LineBasicMaterial({ color: 0x00E5FF, transparent: true, opacity: .55 }));
+  trailLine.visible = false; scene.add(trailLine);
+}
+
+function buildSignal() {
+  const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+  signalLine = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x00FF88, transparent: true, opacity: .45 }));
+  signalLine.visible = false; scene.add(signalLine);
+}
+
+// ════════════════════════════════════════════════════
+//  SIMULATION STATE
+// ════════════════════════════════════════════════════
+const SIM = {
+  t: 0,           // normalized 0→1
+  running: false,
+  paused: false,
+  speed: 1.0,
+  step: -1,
+  mode: 'launch',
+  boosterSep: false,
+  fairingSep: false,
+  coreSep: false,
+  satDep: false,
+  satDeploying: false,
+  inSatDep: false,
+  panelsDeploying: false,
+  intervals: [],
+  orbitAngle: 0,
+  orbitTrailPts: [],
+  orbitTimer: 0,
+  camIdx: 0,
+  cameraFOV: 50,
+  manualRotation: false,
+  manualRotX: 0,
+  manualRotY: 0,
+  throttle: 1.0,       // Current engine throttle (0-1)
+  padSmokeIntensity: 0, // Pad smoke intensity
+  countdownActive: false,
+  countdownValue: 10,
+
+  start() {
+    if (this.running) return;
+    this.intervals.forEach(clearInterval);
+    this.intervals = [];
+    
+    // Start countdown sequence first
+    this.countdownActive = true;
+    this.countdownValue = 5;
+    this.throttle = 1.0;
+    this.padSmokeIntensity = 0;
+    
+    show('b-launch', false); show('b-pause', false); show('b-abort', true); show('b-reset', false);
+    
+    // Show countdown overlay
+    const overlay = document.getElementById('countdown-overlay');
+    overlay.style.display = 'flex';
+    
+    document.getElementById('hud-ph').textContent = 'SECUENCIA DE IGNICIÓN';
+    setStepUI(0, LAUNCH);
+    this.step = 0;
+    
+    // Animated countdown
+    let count = 5; // Start from 5 for faster countdown
+    const countEl = document.getElementById('countdown-number');
+    
+    // Hide credits panel when launching
+    const creditsPanel = document.getElementById('credits-panel');
+    if (creditsPanel) creditsPanel.style.opacity = '0';
+    
+    const countInterval = setInterval(() => {
+      if (!this.countdownActive) { clearInterval(countInterval); return; }
+      
+      // Update HUD timer
+      document.getElementById('hud-cd').textContent = 'T − 0:' + String(count).padStart(2, '0');
+      document.getElementById('hud-st').textContent = count > 3 ? 'Presurización tanques LOX/LH₂...' :
+        count > 2 ? 'INS navegador inercial activo...' : 
+        count > 1 ? 'Secuencia go/no-go: ✓ todos los sistemas' : '¡DESPEGUE!';
+      
+      // Show big countdown number
+      countEl.textContent = count;
+      countEl.className = 'show';
+      
+      // Start pad smoke immediately
+      if (count <= 5 && padSmokeMesh) {
+        padSmokeMesh.visible = true;
+        this.padSmokeIntensity = Math.min(1, (6 - count) / 5);
+      }
+      
+      // Flash the number away
+      setTimeout(() => { countEl.className = 'hide'; }, 500); // Faster fade Out
+      
+      if (count <= 0) {
+        clearInterval(countInterval);
+        this.countdownActive = false;
+        overlay.style.display = 'none';
+        this.actualStart();
+      }
+      count--;
+    }, 800 / this.speed); // Faster interval
+    this.intervals.push(countInterval);
+  },
+  
+  actualStart() {
+    this.running = true; this.paused = false; this.t = 0;
+    this.boosterSep = false; this.fairingSep = false; this.coreSep = false; this.satDep = false;
+    this.inSatDep = false; this.satDeploying = false; this.panelsDeploying = false;
+    
+    // Reset object visibilities, positions, and scales
+    if(coreGrp) {
+      coreGrp.visible = true; coreGrp.position.set(0, 0, 0);
+      coreGrp.children.forEach(m => {
+        if(m.isMesh && m.material.opacity !== undefined) { m.material.transparent = false; m.material.opacity = 1; m.scale.set(1,1,1); }
+      });
+    }
+    boosterGrp.visible = true; fairingGrp.visible = true;
+    boosterGrp.position.set(0, 0, 0);
+    boosterGrp.children.forEach((c, i) => {
+      const slot = Math.floor(i / 3);
+      const boosterPositions = [[-1.18, 0, 0], [1.18, 0, 0], [0, 0, -1.18], [0, 0, 1.18]];
+      const part = i % 3;
+      const p = boosterPositions[slot] || [0, 0, 0];
+      c.position.set(p[0], part === 0 ? 4.5 : part === 1 ? 8.25 : .9, p[2]);
+      c.rotation.set(0, 0, 0);
+      c.scale.set(1, 1, 1);
+      if (c.material) c.material.opacity = 1;
+    });
+    fairingGrp.children.forEach(c => {
+        c.position.set(0, 16.8, 0);
+        c.rotation.set(0, 0, 0);
+        c.scale.set(1, 1, 1);
+        if (c.material) c.material.opacity = 1;
+    });
+    
+    rocketGrp.visible = true;
+    rocketGrp.position.set(0, 0, 0); rocketGrp.rotation.set(0, 0, 0);
+    satGrp.visible = false;
+    // Reset satellite panels to retracted
+    if (satGrp.panelL) satGrp.panelL.scale.x = 0.01;
+    if (satGrp.panelR) satGrp.panelR.scale.x = 0.01;
+    satGrp.panelsDeployed = 0;
+    
+    exhaustMesh.visible = true;
+    boosterExhaust.visible = true;
+    
+    // Show throttle bar
+    document.getElementById('throttle-bar').style.display = 'block';
+    
+    show('b-pause', true); show('b-abort', true);
+    setStepUI(1, LAUNCH); // Jump to ignition
+    this.step = 1;
+    
+    // Flash ignition
+    flashHUD('🔥 IGNICIÓN — ¡DESPEGUE!');
+  },
+
+  pause() {
+    this.paused = !this.paused;
+    document.getElementById('b-pause').textContent = this.paused ? '▶ REANUDAR' : '⏸ PAUSA';
+  },
+
+  abort() {
+    this.running = false; this.paused = false;
+    this.countdownActive = false;
+    document.getElementById('countdown-overlay').style.display = 'none';
+    exhaustMesh.visible = false;
+    if (boosterExhaust) boosterExhaust.visible = false;
+    if (vinciExhaust) vinciExhaust.visible = false;
+    if (padSmokeMesh) padSmokeMesh.visible = false;
+    document.getElementById('throttle-bar').style.display = 'none';
+    show('b-launch', false); show('b-pause', false); show('b-abort', false); show('b-reset', true);
+    document.getElementById('hud-cd').textContent = '⚠ ABORTADO';
+    document.getElementById('hud-ph').textContent = 'MISIÓN ABORTADA';
+    document.getElementById('hud-st').textContent = 'Secuencia de emergencia ejecutada';
+    const creditsPanel = document.getElementById('credits-panel');
+    if (creditsPanel) creditsPanel.style.opacity = '1';
+  },
+
+  reset() {
+    this.running = false; this.paused = false; this.t = 0; this.step = -1;
+    this.boosterSep = false; this.fairingSep = false; this.coreSep = false; this.satDep = false;
+    this.inSatDep = false; this.satDeploying = false; this.panelsDeploying = false;
+    this.countdownActive = false;
+    this.throttle = 1.0;
+    this.padSmokeIntensity = 0;
+    this.intervals.forEach(clearInterval);
+    this.intervals = [];
+    
+    document.getElementById('countdown-overlay').style.display = 'none';
+    document.getElementById('throttle-bar').style.display = 'none';
+    
+    rocketGrp.visible = true;
+    rocketGrp.position.set(0, 0, 0); rocketGrp.rotation.set(0, 0, 0);
+    rocketGrp.scale.setScalar(0.7);
+    if(coreGrp) {
+      coreGrp.visible = true; coreGrp.position.set(0, 0, 0);
+      coreGrp.rotation.set(0, 0, 0); coreGrp.scale.set(1, 1, 1);
+      coreGrp.children.forEach(m => {
+        if(m.isMesh && m.material) { m.material.transparent = false; m.material.opacity = 1; m.scale.set(1,1,1); }
+      });
+    }
+    upperStageGrp.visible = true; upperStageGrp.position.set(0, 0, 0);
+    upperStageGrp.rotation.set(0, 0, 0); upperStageGrp.scale.set(1, 1, 1);
+    launchPadGrp.visible = true;
+    launchPadGrp.position.set(0, 0, 0);
+    launchPadGrp.scale.setScalar(0.7);
+    launchPadGrp.children.forEach(m => {
+      if (m.material) { m.material.transparent = false; m.material.opacity = 1; }
+    });
+    boosterGrp.visible = true; boosterGrp.position.set(0, 0, 0);
+    boosterGrp.rotation.set(0, 0, 0); boosterGrp.scale.set(1, 1, 1);
+    boosterGrp.children.forEach((m, i) => {
+      const slot = Math.floor(i / 3);
+      const boosterPositions = [[-1.18, 0, 0], [1.18, 0, 0], [0, 0, -1.18], [0, 0, 1.18]];
+      const part = i % 3;
+      const p = boosterPositions[slot] || [0, 0, 0];
+      m.position.set(p[0], part === 0 ? 4.5 : part === 1 ? 8.25 : .9, p[2]);
+      m.rotation.set(0, 0, 0);
+      m.scale.set(1, 1, 1);
+      if (m.isMesh && m.material) { m.material.transparent = false; m.material.opacity = 1; }
+    });
+    fairingGrp.visible = true;
+    fairingGrp.position.set(0, 0, 0); fairingGrp.rotation.set(0, 0, 0); fairingGrp.scale.set(1, 1, 1);
+    fairingGrp.children.forEach((m) => {
+      m.position.set(0, 16.8, 0);
+      m.rotation.set(0, 0, 0);
+      m.scale.set(1, 1, 1);
+      if (m.isMesh && m.material) { m.material.transparent = false; m.material.opacity = 1; }
+    });
+    // Reset satellite to inside upper stage
+    if (satGrp.parent && satGrp.parent !== upperStageGrp) {
+      satGrp.parent.remove(satGrp);
+      upperStageGrp.add(satGrp);
+    }
+    satGrp.visible = false; satGrp.rotation.set(0, 0, 0); satGrp.position.set(0, 0, 0);
+    satGrp.scale.set(1, 1, 1);
+    if (satGrp.panelL) satGrp.panelL.scale.x = 0.01;
+    if (satGrp.panelR) satGrp.panelR.scale.x = 0.01;
+    satGrp.panelsDeployed = 0;
+    
+    exhaustMesh.visible = false;
+    boosterExhaust.visible = false;
+    if (vinciExhaust) vinciExhaust.visible = false;
+    if (padSmokeMesh) padSmokeMesh.visible = false;
+    orbitRing.visible = false; gtoRing.visible = false;
+    trailLine.visible = false; signalLine.visible = false;
+    earthGrp.visible = true; earthGrp.position.set(0, -R_EARTH - 3.7, 0);
+    document.getElementById('countdown-overlay').style.display = 'none';
+    document.getElementById('throttle-bar').style.display = 'none';
+    document.getElementById('pfill').style.width = '0%';
+    document.getElementById('sc-pf').style.width = '0%';
+    document.getElementById('hud-cd').textContent = 'T − 05:00';
+    document.getElementById('hud-ph').textContent = 'PRE-LANZAMIENTO';
+    document.getElementById('hud-st').textContent = 'En espera — verificación final de sistemas';
+    const creditsPanel = document.getElementById('credits-panel');
+    if (creditsPanel) creditsPanel.style.opacity = '1';
+    ['hm-a','hm-v','hm-g'].forEach(id => document.getElementById(id).textContent = '0');
+    document.getElementById('hm-p').textContent = '100%';
+    show('b-launch', true); show('b-pause', false); show('b-abort', false); show('b-reset', false);
+    // Reset camera to match smaller rocket
+    SIM.manualRotation = false;
+    camTarget.set(18, 10, 18); camLookAt.set(0, 6, 0);
+    buildTimeline(LAUNCH);
+    setStepUI(0, LAUNCH);
+    document.querySelectorAll('.tli').forEach(e => e.classList.remove('act', 'done'));
+  },
+
+  nextCam() {
+    this.camIdx = (this.camIdx + 1) % 4;
+    SIM.manualRotation = false; // Reset to auto follow
+  },
+};
+
+// ════════════════════════════════════════════════════
+//  SMART CAMERA SYSTEM — INTELLIGENT ZOOM
+// ════════════════════════════════════════════════════
+// Camera behavior adapts to altitude, phase & mission events
+// Close-up at pad → pulls back during ascent → wide view at orbit → tracks satellite
+function getSmartCameraForPhase(t, step, rocketPos, earthCenterY) {
+  const rx = rocketPos.x, ry = rocketPos.y, rz = rocketPos.z;
+  let camPos, lookAt, lerpSpeed = 2.5;
+
+  if (step <= 0) {
+    // PRE-LAUNCH: Close view of rocket on pad - see logos and details (0.7x scale)
+    camPos  = new THREE.Vector3(14, 8, 14);
+    lookAt  = new THREE.Vector3(0, 6, 0);
+    lerpSpeed = 2.0;
+  } else if (step === 1) {
+    // IGNITION: Close-up from low angle to see fire + liftoff
+    camPos  = new THREE.Vector3(rx + 8, ry - 2, rz + 8);
+    lookAt  = new THREE.Vector3(rx, ry + 4, rz);
+    lerpSpeed = 3.0;
+  } else if (step === 2) {
+    // GRAVITY TURN: Follow from behind, slightly below, see the turn
+    camPos  = new THREE.Vector3(rx - 8, ry - 2, rz + 10);
+    lookAt  = new THREE.Vector3(rx, ry + 5, rz);
+    lerpSpeed = 2.5;
+  } else if (step === 3) {
+    // MAX-Q: Side tracking, see the shock waves concept
+    camPos  = new THREE.Vector3(rx + 2, ry + 1, rz + 12);
+    lookAt  = new THREE.Vector3(rx, ry + 8, rz);
+    lerpSpeed = 3.0;
+  } else if (step === 4) {
+    // BOOSTER SEP: Pull back to see all 4 boosters falling away
+    camPos  = new THREE.Vector3(rx + 16, ry + 4, rz + 16);
+    lookAt  = new THREE.Vector3(rx, ry + 5, rz);
+    lerpSpeed = 2.8;
+  } else if (step === 5) {
+    // FAIRING SEP: Top-down angle to see fairing halves open
+    camPos  = new THREE.Vector3(rx + 10, ry + 14, rz + 10);
+    lookAt  = new THREE.Vector3(rx, ry + 12, rz);
+    lerpSpeed = 2.5;
+  } else if (step === 6) {
+    // MECO: View engine shutting down from behind
+    camPos  = new THREE.Vector3(rx + 8, ry - 3, rz + 8);
+    lookAt  = new THREE.Vector3(rx, ry + 3, rz);
+    lerpSpeed = 2.5;
+  } else if (step === 7 || step === 8) {
+    // GTO / APOGEE: WIDE VIEW — pull back to see Earth + orbit arcs
+    // Camera distance scales with altitude to keep everything framed
+    const alt = Math.sqrt(rx*rx + ry*ry + rz*rz);
+    const pullback = Math.max(20, alt * 0.7);
+    const angle = Date.now() * 0.0002;
+    camPos  = new THREE.Vector3(
+      Math.sin(angle) * pullback,
+      pullback * 0.5,
+      Math.cos(angle) * pullback
+    );
+    lookAt  = new THREE.Vector3(0, earthCenterY, 0); // Look at Earth center
+    lerpSpeed = 1.5;
+  } else if (step === 9) {
+    // SAT SEPARATION: Close orbiting view of separation
+    const sTime = Date.now() * 0.0005;
+    const dist = 12;
+    camPos  = new THREE.Vector3(
+      rx + Math.sin(sTime) * dist,
+      ry + 5,
+      rz + Math.cos(sTime) * dist
+    );
+    lookAt  = new THREE.Vector3(rx, ry, rz);
+    lerpSpeed = 2.0;
+  } else {
+    // DEPLOY: Intimate view, slowly orbiting the satellite
+    const sTime = Date.now() * 0.0004;
+    const dist = 10;
+    const satPos = SIM.inSatDep ? satGrp.position : rocketGrp.position;
+    camPos  = new THREE.Vector3(
+      satPos.x + Math.sin(sTime) * dist,
+      satPos.y + 4,
+      satPos.z + Math.cos(sTime) * dist
+    );
+    lookAt  = satPos.clone();
+    lerpSpeed = 2.0;
+  }
+
+  return { camPos, lookAt, lerpSpeed };
+}
+
+// ════════════════════════════════════════════════════
+//  MAIN LOOP
+// ════════════════════════════════════════════════════
+function loop() {
+  requestAnimationFrame(loop);
+  const dt = Math.min(clock.getDelta() * SIM.speed, 0.1);
+
+  if (earthGrp.visible && earthGrp.children[0]) earthGrp.children[0].rotation.y += 0.00012;
+
+  if (SIM.mode === 'launch') {
+    if (SIM.running && !SIM.paused) tickLaunch(dt);
+    if (padSmokeMesh && padSmokeMesh.visible) tickPadSmoke(dt);
+    updateCameraLaunch(dt);
+  } else {
+    tickOrbit(dt);
+  }
+
+  renderer.render(scene, camera);
+}
+
+function updateCameraLaunch(dt) {
+  if (SIM.manualRotation) {
+    controls.update();
+    return;
+  }
+
+  const step = Math.max(0, SIM.step);
+  const earthCenterY = earthGrp.position.y;
+
+  // Get smart camera target for current phase
+  let trackObj = SIM.inSatDep ? satGrp : rocketGrp;
+  const { camPos, lookAt, lerpSpeed } = getSmartCameraForPhase(
+    SIM.t, step, trackObj.position, earthCenterY
+  );
+
+  // Camera switching modes
+  if (SIM.camIdx === 1) {
+    // ALT CAM 1: Dramatic side tracking
+    const rx = trackObj.position.x, ry = trackObj.position.y, rz = trackObj.position.z;
+    camTarget.lerp(new THREE.Vector3(rx + 14, ry + 6, rz), dt * 3.0);
+    camLookAt.lerp(new THREE.Vector3(rx, ry + 8, rz), dt * 4.0);
+  } else if (SIM.camIdx === 2) {
+    // ALT CAM 2: Engine cam (from behind/below)
+    const rx = trackObj.position.x, ry = trackObj.position.y, rz = trackObj.position.z;
+    camTarget.lerp(new THREE.Vector3(rx - 10, ry - 3, rz + 10), dt * 3.0);
+    camLookAt.lerp(new THREE.Vector3(rx, ry + 5, rz), dt * 4.0);
+  } else if (SIM.camIdx === 3) {
+    // ALT CAM 3: Wide orbital view always
+    const alt = trackObj.position.length();
+    const dist = Math.max(30, alt * 1.2);
+    const angle = Date.now() * 0.0001;
+    camTarget.lerp(new THREE.Vector3(Math.sin(angle) * dist, dist * 0.4, Math.cos(angle) * dist), dt * 1.5);
+    camLookAt.lerp(new THREE.Vector3(0, earthCenterY, 0), dt * 2.0);
+  } else {
+    // DEFAULT SMART CAM (Auto)
+    camTarget.lerp(camPos, dt * lerpSpeed);
+    camLookAt.lerp(lookAt, dt * (lerpSpeed + 1.0));
+  }
+
+  camera.position.copy(camTarget);
+  controls.target.copy(camLookAt);
+  controls.update();
+}
+
+// ════════════════════════════════════════════════════
+//  LAUNCH SIMULATION — SLOWER, MORE REALISTIC TIMING
+// ════════════════════════════════════════════════════
+function tickLaunch(dt) {
+  // MUCH SLOWER progression to allow all phases to be visible
+  // Total sim duration: ~120 seconds at 1x speed (compared to real ~6 hours compressed)
+  const speedDivisor = 120; 
+  SIM.t = Math.min(1, SIM.t + dt / speedDivisor); 
+
+  const t = SIM.t;
+  const STEPS = LAUNCH.length; // 11
+
+  // ── Rocket trajectory: ballistic arc wrapping around Earth to GEO
+  const R_EARTH_M = 6.371;
+  const R_GEO_M = 42.164;
+  
+  const progress = easeOut(t);
+  const currentR = R_EARTH_M + (R_GEO_M - R_EARTH_M) * progress;
+  const currentAngle = progress * (Math.PI / 2);
+  
+  // Earth slowly shifts its center 
+  const earthCenterY = -R_EARTH_M * (1 - progress);
+  earthGrp.position.set(0, earthCenterY, 0);
+  earthGrp.visible = true; // Always visible during launch
+
+  // Rocket position
+  rocketGrp.position.x = currentR * Math.sin(currentAngle);
+  rocketGrp.position.y = currentR * Math.cos(currentAngle) + earthCenterY;
+
+  // GRAVITY TURN
+  let pitchTurn = 0;
+  if (t > 0.08) {
+    pitchTurn = Math.min(Math.PI / 2, (t - 0.08) * 2.2);
+  }
+  rocketGrp.rotation.z = -(currentAngle + pitchTurn);
+
+  // ── THROTTLE CONTROL (realistic MAX-Q throttle-down) ──
+  if (t > 0.20 && t < 0.30) {
+    // MAX-Q zone: throttle down to 85%
+    SIM.throttle = 0.85;
+  } else {
+    SIM.throttle = 1.0;
+  }
+  // Update throttle bar visual
+  const throttleFill = document.getElementById('throttle-fill');
+  if (throttleFill) {
+    throttleFill.style.height = (SIM.throttle * 100) + '%';
+  }
+
+  // Launch pad behavior
+  if (t > 0.02) {
+    launchPadGrp.position.y = -progress * 150 - (t - 0.02) * 30;
+    const altForFade = currentR - R_EARTH_M;
+    const padOpacity = Math.max(0, 1 - (altForFade / 8));
+    launchPadGrp.children.forEach(m => {
+      if (m.material) { m.material.transparent = true; m.material.opacity = padOpacity; }
+    });
+    launchPadGrp.visible = t < 0.12;
+    // Pad smoke fades out as we ascend
+    if (padSmokeMesh) {
+      padSmokeMesh.visible = t < 0.10;
+      SIM.padSmokeIntensity = Math.max(0, 1 - (t - 0.02) / 0.08);
+    }
+  } else {
+    launchPadGrp.position.y = 0;
+    launchPadGrp.visible = true;
+  }
+
+  // ── STEP INDEX with better timing distribution ──
+  // Steps are NOT linearly distributed! Each step gets proper screen time:
+  // Phase distribution: pre(0-0.05), ign(0.05-0.12), gt(0.12-0.20), mxq(0.20-0.30),
+  //                     bst(0.30-0.42), fai(0.42-0.52), meco(0.52-0.62),
+  //                     gto(0.62-0.72), apo(0.72-0.82), sep(0.82-0.92), dep(0.92-1.0)
+  const stepBounds = [0, 0.05, 0.12, 0.20, 0.30, 0.42, 0.52, 0.62, 0.72, 0.82, 0.92, 1.01];
+  let si = 0;
+  for (let i = 0; i < stepBounds.length - 1; i++) {
+    if (t >= stepBounds[i]) si = i;
+  }
+  si = Math.min(si, STEPS - 1);
+  
+  if (si !== SIM.step) {
+    SIM.step = si;
+    setStepUI(si, LAUNCH);
+  }
+
+  // ── EXHAUST (fire) VISIBILITY ──
+  if (t > 0.01 && t < 0.75) {
+    if (!SIM.coreSep && exhaustMesh) exhaustMesh.visible = true;
+    if (boosterExhaust) boosterExhaust.visible = t < 0.35;
+    if (vinciExhaust) {
+      vinciExhaust.visible = (si === 7 || si === 8);
+    }
+    const strength = t < 0.07 ? 3.5 : t < 0.35 ? 1.8 : 1.2;
+    tickExhaust(dt, strength, SIM.throttle);
+  } else {
+    if (exhaustMesh) exhaustMesh.visible = false;
+    if (boosterExhaust) boosterExhaust.visible = false;
+    if (vinciExhaust) vinciExhaust.visible = false;
+  }
+
+  // ── EVENT TRIGGERS with wider timing for visibility ──
+  if (t > 0.33 && !SIM.boosterSep) { SIM.boosterSep = true; doBoosterSep(); flashHUD('🔥 SEPARACIÓN BOOSTERS P120C'); }
+  if (t > 0.45 && !SIM.fairingSep) { SIM.fairingSep = true; doFairingSep(); flashHUD('🛡 SEPARACIÓN FAIRING'); }
+  if (t > 0.55 && !SIM.coreSep)    { SIM.coreSep = true; doCoreSep(); flashHUD('🚀 MECO — SEPARACIÓN ETAPA CENTRAL'); }
+  if (t > 0.85 && !SIM.satDep)     { SIM.satDep = true;     doSatDep(); flashHUD('🛰 ¡SATÉLITE SEPARADO!'); }
+  if (t > 0.93 && !SIM.panelsDeploying) { SIM.panelsDeploying = true; doPanelDeploy(); flashHUD('☀ PANELES SOLARES DESPLEGADOS'); }
+
+  if (t > 0.55) { gtoRing.visible = true; gtoRing.position.y = earthCenterY; }
+  if (t > 0.80) { orbitRing.visible = true; orbitRing.position.y = earthCenterY; }
+
+  // ── Within-step progress ──
+  let stepProgress = 0;
+  if (si < stepBounds.length - 1) {
+    const stepStart = stepBounds[si];
+    const stepEnd = stepBounds[si + 1];
+    stepProgress = Math.min(1, (t - stepStart) / (stepEnd - stepStart));
+  }
+  document.getElementById('pfill').style.width = (t * 100).toFixed(1) + '%';
+  document.getElementById('sc-pf').style.width = (stepProgress * 100).toFixed(0) + '%';
+
+  // ── TELEMETRY CALCULATIONS ──
+  const altKm  = Math.floor(t * 35786);
+  const velKms = (t * 7.59).toFixed(2);
+  // More realistic g-force profile
+  let gForce = '0.0';
+  if (t > 0.01 && t < 0.04) gForce = (1.2 + t * 5).toFixed(1);
+  else if (t < 0.10) gForce = '1.4';
+  else if (t < 0.20) gForce = (1.4 - (t-0.10)*3).toFixed(1); // ease for MAX-Q
+  else if (t < 0.30) gForce = '1.1'; // throttle down
+  else if (t < 0.35) gForce = '2.5'; // after booster sep, lighter = higher g
+  else if (t < 0.55) gForce = '1.8';
+  else gForce = '0.8'; // Upper stage lower thrust
+  
+  const propRem = Math.max(0, Math.floor((1 - t) * 100));
+  const tSec   = Math.floor(t * 360); // 6 minute compressed timeline
+  
+  const cdText = 'T + ' + String(Math.floor(tSec/60)).padStart(2,'0') + ':' + String(tSec%60).padStart(2,'0');
+
+  document.getElementById('hud-cd').textContent = cdText;
+  document.getElementById('hud-ph').textContent = LAUNCH[si].id.toUpperCase();
+  const hudStEl = document.getElementById('hud-st');
+  
+  const dv = t < 0.35 ? Math.floor(t * 8000) : t < 0.75 ? 2800 + Math.floor((t - 0.35) * 4000) : 5700;
+  const orbitalVelKms = parseFloat(velKms);
+  const radKm = R_EARTH_M + altKm;
+  const mu = 398600;
+  const specificEnergy = t > 0.01 ? ((orbitalVelKms * orbitalVelKms / 2) - (mu / radKm)) : 0;
+  
+  // Include throttle info during MAX-Q
+  let thrInfo = '';
+  if (SIM.throttle < 1.0) {
+    thrInfo = ' | ⚠ THROTTLE: ' + Math.round(SIM.throttle * 100) + '%';
+  }
+  
+  hudStEl.innerHTML = LAUNCH[si].label + '<div style="font-size:7px;color:var(--am);margin-top:3px;letter-spacing:.08em">ΔV: ' + dv + ' m/s | ε: ' + specificEnergy.toFixed(2) + ' MJ/kg' + thrInfo + '</div>';
+  
+  document.getElementById('hm-a').textContent   = altKm.toLocaleString();
+  document.getElementById('hm-v').textContent   = velKms;
+  document.getElementById('hm-g').textContent   = gForce;
+  document.getElementById('hm-p').textContent   = propRem + '%';
+  document.getElementById('tg-f').textContent   = LAUNCH[si].id.toUpperCase().slice(0, 5);
+  document.getElementById('tg-s').textContent   = SIM.throttle < 1 ? 'THR↓' : (propRem > 5 ? 'NOM' : 'CRÍTICO');
+  document.getElementById('tg-s').style.color   = SIM.throttle < 1 ? 'var(--am)' : (propRem > 5 ? 'var(--gr)' : 'var(--rd)');
+  document.getElementById('tg-t').textContent   = t > 0.91 ? 'LINK' : '--';
+  document.getElementById('tg-t').style.color   = t > 0.91 ? 'var(--gr)' : 'var(--t2)';
+
+  if (t >= 1) finishLaunch();
+}
+
+function easeOut(t) { return 1 - Math.pow(1 - t, 2.2); }
+
+// ════════════════════════════════════════════════════
+//  ORBIT MODE
+// ════════════════════════════════════════════════════
+let orbitTrailPts = [];
+
+function tickOrbit(dt) {
+  SIM.orbitAngle += dt * 0.08;
+  SIM.orbitTimer += dt;
+
+  // Auto-advance steps every 10s
+  if (SIM.orbitTimer > 10) {
+    SIM.orbitTimer = 0;
+    const ni = (SIM.step + 1) % ORBIT.length;
+    SIM.step = ni;
+    setStepUI(ni, ORBIT);
+  }
+
+  // ── Satellite position EXACTLY on GEO ring ──
+  const ox = Math.cos(SIM.orbitAngle) * R_GEO;
+  const oz = Math.sin(SIM.orbitAngle) * R_GEO;
+  satGrp.position.set(ox, 0, oz);
+  satGrp.rotation.y = -SIM.orbitAngle + Math.PI * 0.5;
+
+  // Ion thrusters for station keeping
+  const firing = SIM.step === 1 || SIM.step === 2;
+  satGrp.ionGlows.forEach(g => {
+    g.visible = firing;
+    if (firing) g.material.emissiveIntensity = 2.5 + Math.sin(Date.now() * 0.01) * 1;
+  });
+
+  // Trail
+  orbitTrailPts.push(satGrp.position.clone());
+  if (orbitTrailPts.length > 200) orbitTrailPts.shift();
+  const pa = trailLine.geometry.attributes.position;
+  orbitTrailPts.forEach((p, i) => {
+    if (i < 200) { pa.array[i*3]=p.x; pa.array[i*3+1]=p.y; pa.array[i*3+2]=p.z; }
+  });
+  pa.needsUpdate = true;
+
+  // Signal beam to ground station (on Earth surface)
+  const gsAngle = SIM.orbitAngle - 0.3;
+  const gs = new THREE.Vector3(
+    Math.cos(gsAngle) * R_EARTH * 0.95,
+    R_EARTH * 0.3,
+    Math.sin(gsAngle) * R_EARTH * 0.95
+  );
+  signalLine.geometry.setFromPoints([satGrp.position.clone(), gs]);
+
+  // ── INTELLIGENT ORBIT CAMERA — oscillates between views ──
+  if (SIM.manualRotation) {
+    controls.update();
+  } else {
+    // Cycle between 3 camera views over time
+    const camCycle = (SIM.orbitAngle * 0.5) % (Math.PI * 2);
+    const viewPhase = Math.sin(camCycle);
+
+    let targetCamPos, targetLookAt;
+
+    if (viewPhase > 0.3) {
+      // VIEW A: Wide establishing shot — see Earth + ring + satellite
+      const cr = 75;
+      const ca = SIM.orbitAngle * 0.15 + 0.5;
+      targetCamPos = new THREE.Vector3(Math.cos(ca) * cr, 30, Math.sin(ca) * cr);
+      targetLookAt = new THREE.Vector3(0, 0, 0);
+    } else if (viewPhase > -0.3) {
+      // VIEW B: Medium shot — satellite with Earth in background
+      const satDir = satGrp.position.clone().normalize();
+      const camDist = 25;
+      targetCamPos = new THREE.Vector3(
+        satGrp.position.x + satDir.x * camDist,
+        satGrp.position.y + 10,
+        satGrp.position.z + satDir.z * camDist
+      );
+      targetLookAt = new THREE.Vector3(
+        satGrp.position.x * 0.5,
+        0,
+        satGrp.position.z * 0.5
+      );
+    } else {
+      // VIEW C: Close-up satellite detail — orbit around it
+      const sTime = Date.now() * 0.0004;
+      const dist = 8;
+      targetCamPos = new THREE.Vector3(
+        satGrp.position.x + Math.sin(sTime) * dist,
+        satGrp.position.y + 3,
+        satGrp.position.z + Math.cos(sTime) * dist
+      );
+      targetLookAt = satGrp.position.clone();
+    }
+
+    camera.position.lerp(targetCamPos, dt * 0.8);
+    controls.target.lerp(targetLookAt, dt * 1.2);
+    controls.update();
+  }
+
+  // HUD
+  document.getElementById('hud-cd').textContent = 'ÓRBITA GEO';
+  document.getElementById('hud-ph').textContent = ORBIT[SIM.step]?.label?.toUpperCase().slice(0,20) || '';
+  document.getElementById('hm-a').textContent = '35,786';
+  document.getElementById('hm-v').textContent = '3.07';
+  document.getElementById('hm-g').textContent = '0.0';
+  document.getElementById('hm-p').textContent = firing ? '🔥 BURN' : '100%';
+  document.getElementById('tg-f').textContent = 'GEO';
+  document.getElementById('tg-s').textContent = 'NOM';
+  document.getElementById('tg-s').style.color = 'var(--gr)';
+  document.getElementById('tg-t').textContent = 'LINK';
+  document.getElementById('tg-t').style.color = 'var(--gr)';
+}
+
+// ════════════════════════════════════════════════════
+//  ANIMATION EVENTS
+// ════════════════════════════════════════════════════
+function flashHUD(msg) {
+  const hud = document.querySelector('.hud-box:first-child');
+  const original = hud.style.boxShadow;
+  const originalBg = hud.style.background;
+  hud.style.boxShadow = '0 0 20px 2px rgba(255, 183, 0, 0.8)';
+  hud.style.background = 'rgba(255, 183, 0, 0.15)';
+  
+  const msgEl = document.createElement('div');
+  msgEl.style.cssText = 'font-size:10px;color:#FFB800;font-weight:700;letter-spacing:.1em;margin-top:4px;animation:pulse 0.4s ease-out';
+  msgEl.textContent = msg;
+  hud.appendChild(msgEl);
+  
+  setTimeout(() => {
+    hud.style.boxShadow = original;
+    hud.style.background = originalBg;
+    msgEl.remove();
+  }, 1200); // Longer flash duration
+}
+
+function doBoosterSep() {
+  boosterGrp.children.forEach(m => {
+    if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; }
+  });
+  
+  let positions = [[-1.18, 0, 0], [1.18, 0, 0], [0, 0, -1.18], [0, 0, 1.18]];
+  let boosterMeshes = [];
+  
+  for (let b = 0; b < 4; b++) {
+    const meshes = [];
+    for (let i = b * 3; i < (b + 1) * 3; i++) {
+      if (boosterGrp.children[i]) meshes.push(boosterGrp.children[i]);
+    }
+    boosterMeshes.push({ meshes, pos: positions[b] });
+  }
+  
+  let f = 0;
+  const iv = setInterval(() => {
+    if (SIM.paused) return;
+    if (!SIM.running) return clearInterval(iv);
+    const spd = SIM.speed;
+    f += 0.035 * spd; // SLOWER separation for more drama
+    
+    boosterMeshes.forEach((b, idx) => {
+      const sepDir = new THREE.Vector3(b.pos[0], 0, b.pos[2]).normalize();
+      b.meshes.forEach(m => {
+        if (m.isMesh) {
+          m.position.x += sepDir.x * 0.6 * spd;
+          m.position.z += sepDir.z * 0.6 * spd;
+          m.position.y -= 0.5 * spd;
+          m.rotation.y += 0.03 * spd;
+          m.rotation.x += 0.02 * spd;
+          m.material.opacity = Math.max(0, 1 - f * 1.1);
+          m.scale.multiplyScalar(0.995);
+        }
+      });
+    });
+    
+    boosterGrp.position.y -= 0.4 * spd;
+    
+    if (f >= 1) { 
+      clearInterval(iv); 
+      boosterGrp.visible = false;
+      boosterExhaust.visible = false;
+    }
+  }, 40);
+  SIM.intervals.push(iv);
+}
+
+function doFairingSep() {
+  fairingGrp.children.forEach(m => {
+    if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; }
+  });
+  let f = 0;
+  const iv = setInterval(() => {
+    if (SIM.paused) return;
+    if (!SIM.running) return clearInterval(iv);
+    const spd = SIM.speed;
+    f += 0.03 * spd; // SLOWER for dramatic effect
+    fairingGrp.children.forEach((m, i) => {
+      const dir = i % 2 === 0 ? 1 : -1;
+      m.position.x += dir * 0.4 * spd;
+      m.position.y += 0.25 * spd;
+      m.rotation.z += dir * 0.04 * spd;
+      m.rotation.x += 0.03 * spd;
+      if (m.isMesh) {
+        m.material.opacity = Math.max(0, 1 - f * 1.2);
+        m.scale.multiplyScalar(0.995);
+      }
+    });
+    
+    // Reveal satellite inside as fairing opens
+    if (f > 0.3 && !satGrp.visible) {
+      satGrp.visible = true;
+      satGrp.position.set(0, 14, 0); // Inside the fairing area
+      flashHUD('🛰 SATCOM-X1 EXPUESTO AL ESPACIO');
+    }
+    
+    if (f >= 1) { 
+      clearInterval(iv); 
+      fairingGrp.visible = false;
+    }
+  }, 40);
+  SIM.intervals.push(iv);
+}
+
+function doCoreSep() {
+  if (typeof coreGrp === "undefined") return;
+  coreGrp.children.forEach(m => {
+    if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; }
+  });
+  if (exhaustMesh) exhaustMesh.visible = false;
+  
+  // Hide throttle bar — main engine cut-off
+  document.getElementById('throttle-bar').style.display = 'none';
+  
+  let f = 0;
+  const iv = setInterval(() => {
+    if (SIM.paused) return;
+    if (!SIM.running) return clearInterval(iv);
+    const spd = SIM.speed;
+    f += 0.035 * spd; // Slower
+    coreGrp.position.y -= 0.5 * spd; 
+    coreGrp.children.forEach(m => {
+        if (m.isMesh) {
+        m.material.opacity = Math.max(0, 1 - f * 1.2);
+        m.scale.multiplyScalar(0.996); 
+        }
+    });
+    if (f >= 1) {
+      clearInterval(iv);
+      coreGrp.visible = false;
+    }
+  }, 40);
+  SIM.intervals.push(iv);
+}
+
+function doSatDep() {
+  // Detach satellite from upper stage and place in scene
+  scene.attach(satGrp);
+  satGrp.visible = true;
+  SIM.inSatDep = true;
+  SIM.satDeploying = true;
+  
+  // Store the rocket's world position as the separation point
+  const sepPos = new THREE.Vector3();
+  rocketGrp.getWorldPosition(sepPos);
+  satGrp.position.copy(sepPos);
+  
+  // Calculate the separation drift direction (tangential to orbit, small radial)
+  const radialDir = sepPos.clone().normalize();
+  const tangentDir = new THREE.Vector3(-radialDir.z, 0, radialDir.x).normalize();
+  
+  let f = 0;
+  const driftSpeed = 0.08;
+  const iv = setInterval(() => {
+    if (SIM.paused) return;
+    if (!SIM.running) return clearInterval(iv);
+    const spd = SIM.speed;
+    f += 0.008 * spd;
+    
+    // Satellite drifts slightly tangentially + tiny radial push (realistic separation)
+    satGrp.position.x += tangentDir.x * driftSpeed * spd;
+    satGrp.position.y += tangentDir.y * driftSpeed * spd * 0.3;
+    satGrp.position.z += tangentDir.z * driftSpeed * spd;
+    // Small radial push outward
+    satGrp.position.x += radialDir.x * 0.015 * spd;
+    satGrp.position.z += radialDir.z * 0.015 * spd;
+    // Gentle tumble
+    satGrp.rotation.y += 0.003 * spd;
+    satGrp.rotation.x += 0.002 * spd;
+    satGrp.rotation.z += 0.001 * spd;
+    
+    // Rocket visibly falls back and drifts away downwards
+    rocketGrp.position.x -= tangentDir.x * 0.15 * spd;
+    rocketGrp.position.y -= 0.25 * spd; // Falls below the orbit
+    rocketGrp.position.z -= tangentDir.z * 0.15 * spd;
+    rocketGrp.rotation.x -= 0.008 * spd; // Tumbles away
+    
+    if (f >= 1) {
+      clearInterval(iv);
+      SIM.satDeploying = false;
+      rocketGrp.visible = false;
+      if (boosterExhaust) boosterExhaust.visible = false;
+      if (exhaustMesh) exhaustMesh.visible = false;
+      if (vinciExhaust) vinciExhaust.visible = false;
+    }
+  }, 40);
+  SIM.intervals.push(iv);
+}
+
+// ── NEW: Animated solar panel deployment ──
+function doPanelDeploy() {
+  let f = 0;
+  const iv = setInterval(() => {
+    if (SIM.paused) return;
+    if (!SIM.running && SIM.t < 1) return clearInterval(iv);
+    const spd = SIM.speed;
+    f += 0.012 * spd; // Slow graceful deployment
+    
+    const deployProgress = Math.min(1, f);
+    const eased = easeOut(deployProgress);
+    
+    // Animate panels extending outward
+    if (satGrp.panelL) satGrp.panelL.scale.x = 0.01 + eased * 0.99;
+    if (satGrp.panelR) satGrp.panelR.scale.x = 0.01 + eased * 0.99;
+    
+    // Panels glow as they catch sunlight
+    if (satGrp.panelL) satGrp.panelL.material.emissiveIntensity = 0.3 + eased * 0.5;
+    if (satGrp.panelR) satGrp.panelR.material.emissiveIntensity = 0.3 + eased * 0.5;
+    
+    // Stabilize satellite rotation as ADCS kicks in
+    if (deployProgress > 0.3) {
+      satGrp.rotation.x *= 0.98;
+      satGrp.rotation.z *= 0.98;
+    }
+    
+    satGrp.panelsDeployed = deployProgress;
+    
+    if (f >= 1) {
+      clearInterval(iv);
+      // Signal line appears — TT&C first contact
+      signalLine.visible = true;
+      const gs = new THREE.Vector3(R_EARTH * 0.8, R_EARTH * 0.08, R_EARTH * 0.62);
+      signalLine.geometry.setFromPoints([satGrp.position.clone(), gs]);
+      flashHUD('📡 TT&C PRIMER CONTACTO — LINK ACTIVO');
+    }
+  }, 40);
+  SIM.intervals.push(iv);
+}
+
+function finishLaunch() {
+  SIM.running = false;
+  SIM.inSatDep = false;
+  if (exhaustMesh) exhaustMesh.visible = false;
+  if (padSmokeMesh) padSmokeMesh.visible = false;
+  document.getElementById('throttle-bar').style.display = 'none';
+  show('b-pause', false); show('b-abort', false); show('b-reset', true);
+  
+  const stats = '<div style="font-size:9px;color:var(--t1);line-height:1.6;margin-top:6px">' +
+      '🌍 Altitud Final: 35,786 km<br>' +
+      '🏃 Velocidad Orbital: 3.07 km/s<br>' +
+      '🚀 ΔV Total: ~5,700 m/s<br>' +
+      '☀ Paneles Solares: 10.8 kW<br>' +
+      '📡 TT&C LINK ESTABLECIDO<br>' +
+      '✅ ADCS: 3-ejes estabilizado' +
+    '</div>';
+  
+  document.getElementById('hud-cd').textContent = '✅ MISIÓN EXITOSA';
+  document.getElementById('hud-ph').innerHTML = 'SATCOM-X1 OPERACIONAL' + stats;
+  document.getElementById('pfill').style.width = '100%';
+  document.getElementById('pfill').style.background = 'var(--gr)';
+  
+  // Auto-transition to orbit mode after 6 seconds
+  setTimeout(() => {
+    if (SIM.mode === 'launch' && SIM.t >= 1) {
+      const orbitBtn = document.querySelectorAll('.tab')[1];
+      if (orbitBtn) setMode('orbit', orbitBtn);
+    }
+  }, 6000);
+}
+
+// ════════════════════════════════════════════════════
+//  MODE SWITCHING
+// ════════════════════════════════════════════════════
+function setMode(mode, btn) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  SIM.mode = mode;
+  SIM.manualRotation = false;
+
+  if (mode === 'orbit') {
+    // Prepare orbit scene
+    SIM.running = false; SIM.paused = false;
+    SIM.intervals.forEach(clearInterval);
+    SIM.intervals = [];
+    rocketGrp.visible = false; exhaustMesh.visible = false;
+    if (boosterExhaust) boosterExhaust.visible = false;
+    if (vinciExhaust) vinciExhaust.visible = false;
+    if (padSmokeMesh) padSmokeMesh.visible = false;
+    launchPadGrp.visible = false;
+    document.getElementById('throttle-bar').style.display = 'none';
+    earthGrp.visible = true; earthGrp.position.set(0, 0, 0);
+    scene.add(satGrp);
+    satGrp.visible = true;
+    satGrp.position.set(R_GEO, 0, 0); // Place exactly ON the GEO ring
+    satGrp.scale.setScalar(1.2); // Ensure proper scale
+    // Ensure panels are deployed in orbit mode
+    if (satGrp.panelL) satGrp.panelL.scale.x = 1;
+    if (satGrp.panelR) satGrp.panelR.scale.x = 1;
+    satGrp.panelsDeployed = 1;
+    satGrp.rotation.set(0, 0, 0);
+    
+    orbitRing.visible = true; orbitRing.position.set(0, 0, 0);
+    gtoRing.visible = false;
+    trailLine.visible = true; orbitTrailPts = [];
+    signalLine.visible = true;
+    SIM.orbitAngle = 0; SIM.orbitTimer = 0; SIM.step = 0;
+    buildTimeline(ORBIT); setStepUI(0, ORBIT);
+    show('b-launch', false); show('b-pause', false); show('b-abort', false); show('b-reset', true);
+    document.getElementById('pfill').style.width = '0%';
+    document.getElementById('pfill').style.background = 'linear-gradient(90deg,var(--cy),var(--am))';
+  } else {
+    // ── FULL RESTORE of launch scene (identical to reset()) ──
+    SIM.mode = 'launch';
+    SIM.intervals.forEach(clearInterval);
+    SIM.intervals = [];
+    SIM.running = false; SIM.paused = false; SIM.t = 0; SIM.step = 0;
+    SIM.orbitAngle = 0; SIM.orbitTimer = 0;
+    SIM.boosterSep = false; SIM.fairingSep = false; SIM.coreSep = false;
+    SIM.satDep = false; SIM.satDeploying = false; SIM.panelsDeploying = false;
+    SIM.inSatDep = false; SIM.countdownActive = false;
+    SIM.throttle = 1.0; SIM.padSmokeIntensity = 0;
+
+    // Re-parent satellite back to upper stage
+    if (satGrp.parent) satGrp.parent.remove(satGrp);
+    upperStageGrp.add(satGrp);
+
+    // Restore rocket group
+    rocketGrp.visible = true;
+    rocketGrp.position.set(0, 0, 0); rocketGrp.rotation.set(0, 0, 0);
+    rocketGrp.scale.setScalar(0.7);
+
+    // Restore core stage + all mesh opacity
+    coreGrp.visible = true; coreGrp.position.set(0, 0, 0); coreGrp.rotation.set(0, 0, 0); coreGrp.scale.set(1, 1, 1);
+    coreGrp.children.forEach(m => {
+      if (m.isMesh && m.material) { m.material.transparent = false; m.material.opacity = 1; m.scale.set(1,1,1); }
+    });
+
+    // Restore upper stage
+    upperStageGrp.visible = true; upperStageGrp.position.set(0, 0, 0);
+    upperStageGrp.rotation.set(0, 0, 0); upperStageGrp.scale.set(1, 1, 1);
+
+    // Restore boosters — RESET EACH CHILD MESH to original positions
+    boosterGrp.visible = true; boosterGrp.position.set(0, 0, 0);
+    boosterGrp.rotation.set(0, 0, 0); boosterGrp.scale.set(1, 1, 1);
+    boosterGrp.children.forEach((m, i) => {
+      const slot = Math.floor(i / 3);
+      const boosterPositions = [[-1.18, 0, 0], [1.18, 0, 0], [0, 0, -1.18], [0, 0, 1.18]];
+      const part = i % 3;
+      const p = boosterPositions[slot] || [0, 0, 0];
+      m.position.set(p[0], part === 0 ? 4.5 : part === 1 ? 8.25 : .9, p[2]);
+      m.rotation.set(0, 0, 0);
+      m.scale.set(1, 1, 1);
+      if (m.isMesh && m.material) { m.material.transparent = false; m.material.opacity = 1; }
+    });
+
+    // Restore fairing — RESET EACH CHILD to original position
+    fairingGrp.visible = true; fairingGrp.position.set(0, 0, 0);
+    fairingGrp.rotation.set(0, 0, 0); fairingGrp.scale.set(1, 1, 1);
+    fairingGrp.children.forEach(m => {
+      m.position.set(0, 16.8, 0);
+      m.rotation.set(0, 0, 0);
+      m.scale.set(1, 1, 1);
+      if (m.isMesh && m.material) { m.material.transparent = false; m.material.opacity = 1; }
+    });
+
+    // Reset satellite to retracted inside upper stage
+    satGrp.visible = false; satGrp.position.set(0, 0, 0);
+    satGrp.rotation.set(0, 0, 0); satGrp.scale.set(1, 1, 1);
+    if (satGrp.panelL) satGrp.panelL.scale.x = 0.01;
+    if (satGrp.panelR) satGrp.panelR.scale.x = 0.01;
+    satGrp.panelsDeployed = 0;
+
+    // Restore launch pad
+    launchPadGrp.visible = true;
+    launchPadGrp.position.set(0, 0, 0);
+    launchPadGrp.scale.setScalar(0.7);
+    launchPadGrp.children.forEach(m => {
+      if (m.material) { m.material.transparent = false; m.material.opacity = 1; }
+    });
+
+    // Earth back to ground position
+    earthGrp.visible = true; earthGrp.position.set(0, -R_EARTH - 3.7, 0);
+
+    // Hide all effects
+    exhaustMesh.visible = false;
+    boosterExhaust.visible = false;
+    if (vinciExhaust) vinciExhaust.visible = false;
+    if (padSmokeMesh) padSmokeMesh.visible = false;
+    orbitRing.visible = false; gtoRing.visible = false;
+    trailLine.visible = false; signalLine.visible = false;
+    document.getElementById('countdown-overlay').style.display = 'none';
+    document.getElementById('throttle-bar').style.display = 'none';
+
+    // Restore UI
+    buildTimeline(LAUNCH); setStepUI(0, LAUNCH);
+    show('b-launch', true); show('b-pause', false); show('b-abort', false); show('b-reset', false);
+    camTarget.set(18, 10, 18); camLookAt.set(0, 6, 0);
+    SIM.manualRotation = false;
+    document.getElementById('hud-cd').textContent = 'T − 05:00';
+    document.getElementById('hud-ph').textContent = 'PRE-LANZAMIENTO';
+    document.getElementById('hud-st').textContent = 'En espera — verificación final de sistemas';
+    const creditsPanel = document.getElementById('credits-panel');
+    if (creditsPanel) creditsPanel.style.opacity = '1';
+    ['hm-a','hm-v','hm-g'].forEach(id => document.getElementById(id).textContent = '0');
+    document.getElementById('hm-p').textContent = '100%';
+    document.getElementById('pfill').style.width = '0%';
+    document.getElementById('sc-pf').style.width = '0%';
+    document.getElementById('pfill').style.background = 'linear-gradient(90deg,var(--cy),var(--am))';
+    document.querySelectorAll('.tli').forEach(e => e.classList.remove('act', 'done'));
+  }
+}
+
+// ════════════════════════════════════════════════════
+//  UI HELPERS
+// ════════════════════════════════════════════════════
+function buildTimeline(steps) {
+  const tl = document.getElementById('tl');
+  tl.innerHTML = '';
+  steps.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'tli'; d.id = 'tli-' + i;
+    d.onclick = () => {
+      if (SIM.mode === 'orbit') {
+        SIM.step = i; SIM.orbitTimer = 0; setStepUI(i, ORBIT);
+      } else if (SIM.mode === 'launch') {
+        // Force clean state reset if jumping in time
+        SIM.intervals.forEach(clearInterval);
+        SIM.intervals = [];
+        SIM.running = false; 
+        SIM.start();
+      }
+    };
+    d.innerHTML = `
+      <div class="tli-line"></div>
+      <div class="tli-dc">
+        <div class="dot" id="dot-${i}"></div>
+        <div class="tli-t">${s.time}</div>
+      </div>
+      <div class="tli-b">
+        <div class="tli-n">${s.label}</div>
+        <div class="tli-m">${s.mini}</div>
+      </div>`;
+    tl.appendChild(d);
+  });
+}
+
+function setStepUI(idx, steps) {
+  // Update dots
+  document.querySelectorAll('.tli').forEach((el, i) => {
+    el.classList.remove('act', 'done');
+    if (i < idx)  el.classList.add('done');
+    if (i === idx) el.classList.add('act');
+  });
+  // Scroll active into view
+  const el = document.getElementById('tli-' + idx);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  const s = steps[idx]; if (!s) return;
+  document.getElementById('sc-n').textContent   = String(idx + 1).padStart(2, '0');
+  document.getElementById('sc-lbl').textContent = s.label;
+  document.getElementById('sc-t').textContent   = s.time;
+  document.getElementById('sc-d').textContent   = s.desc;
+  
+  // Add next phase hint
+  const nextPhase = steps[idx + 1];
+  if (nextPhase && SIM.mode === 'launch' && SIM.running) {
+    document.getElementById('sc-d').innerHTML += `<div style="font-size:8px;color:var(--am);margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,229,255,0.1)">⏭ Próximo: ${nextPhase.label}</div>`;
+  }
+  
+  document.getElementById('sc-tg').innerHTML    = s.tags.map(t => `<span class="tag">${t}</span>`).join('');
+}
+
+function show(id, visible) {
+  document.getElementById(id).style.display = visible ? 'inline-block' : 'none';
+}
+
+// ════════════════════════════════════════════════════
+//  BOOT
+// ════════════════════════════════════════════════════
+window.addEventListener('load', () => {
+  try {
+    initScene();
+    buildTimeline(LAUNCH);
+    setStepUI(0, LAUNCH);
+    loop();
+  } catch (e) {
+    document.body.innerHTML = `<div style="color:#FF3B5C;padding:40px;font-family:monospace;font-size:12px">
+      <div style="font-size:16px;margin-bottom:12px">⚠ Error al cargar Three.js</div>
+      <div style="color:#3A6A88">${e.message}</div>
+      <div style="margin-top:16px;color:#3A6A88;font-size:10px">Asegúrate de que <span style="color:#00E5FF">three.min.js</span> esté junto al HTML para cargar Three.js sin depender de internet</div>
+    </div>`;
+  }
+});
+</script>
+
+<!-- ════════════════════════════════════════════════════
+     MÓDULOS ADICIONALES: Anatomía · Red Telecom · Telemetría
+     ════════════════════════════════════════════════════ -->
+<script>
+// ── Override setMode to handle the 3 new module tabs ──
+(function(){
+  // Store reference to original setMode
+  const _orig = window.setMode;
+
+  window.setMode = function(m, btn) {
+    // Clear tab active state
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+    btn.classList.add('on');
+
+    // Always hide overlays first
+    const ovA = document.getElementById('overlay-anatomy');
+    const ovN = document.getElementById('overlay-network');
+    const ovI = document.getElementById('overlay-informe');
+    const ovS = document.getElementById('overlay-subsys');
+    const ovL = document.getElementById('overlay-linkbdg');
+    const ptEl = document.getElementById('panel-telemetria');
+    const scEl = document.querySelector('.step-card');
+    const tlEl = document.getElementById('tl');
+
+    [ovA,ovN,ovI,ovS,ovL].forEach(o=>o&&o.classList.remove('show'));
+    if(ptEl){ ptEl.style.display = 'none'; }
+    if(scEl){ scEl.style.display = ''; }
+    if(tlEl){ tlEl.style.display = ''; }
+
+    if(m === 'anatomy'){
+      if(ovA) ovA.classList.add('show');
+      if(scEl) scEl.style.display = 'none';
+      if(tlEl) tlEl.style.display = 'none';
+    } else if(m === 'network'){
+      if(ovN) ovN.classList.add('show');
+      if(scEl) scEl.style.display = 'none';
+      if(tlEl) tlEl.style.display = 'none';
+      setTimeout(drawNetworkMod, 100);
+    } else if(m === 'telemetria'){
+      if(ptEl){ ptEl.style.display = 'flex'; }
+      if(scEl) scEl.style.display = 'none';
+      if(tlEl) tlEl.style.display = 'none';
+    } else if(m === 'subsys'){
+      if(ovS) ovS.classList.add('show');
+      if(scEl) scEl.style.display = 'none';
+      if(tlEl) tlEl.style.display = 'none';
+      renderAsmMod(-1);
+    } else if(m === 'linkbdg'){
+      if(ovL) ovL.classList.add('show');
+      if(scEl) scEl.style.display = 'none';
+      if(tlEl) tlEl.style.display = 'none';
+      calcLinkMod(14.25, null, null);
+    } else if(m === 'informe'){
+      if(ovI) ovI.classList.add('show');
+      if(scEl) scEl.style.display = 'none';
+      if(tlEl) tlEl.style.display = 'none';
+    } else {
+      // Delegate to original launch/orbit logic
+      _orig.call(window, m, btn);
+      // Restore tab state overridden by _orig
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+      btn.classList.add('on');
+    }
+  };
+})();
+
+function closeOverlay(){
+  ['overlay-anatomy','overlay-network','overlay-informe','overlay-subsys','overlay-linkbdg']
+    .forEach(id=>{ const el=document.getElementById(id); if(el) el.classList.remove('show'); });
+  // Restore first tab (LANZAMIENTO)
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.remove('on');
+    if(i===0) t.classList.add('on');
+  });
+  const sc = document.querySelector('.step-card');
+  const tl = document.getElementById('tl');
+  if(sc) sc.style.display = '';
+  if(tl) tl.style.display = '';
+}
+
+// ════════════════════════════════════
+//  SUBSISTEMAS — ASSEMBLY + MODE
+// ════════════════════════════════════
+const MODES_OV={
+  n:['rgba(0,255,136,0.05)','rgba(0,255,136,0.25)','var(--gr)','✓ NOMINAL — Todos los subsistemas en operación estándar. Payload Ku/Ka activo.'],
+  s:['rgba(255,184,0,0.05)','rgba(255,184,0,0.25)','var(--am)','⚠ MODO SEGURO — Payload apagado. OBC + TT&C + mínima potencia térmica.'],
+  e:['rgba(255,184,0,0.05)','rgba(255,184,0,0.25)','var(--am)','● ECLIPSE — Baterías Li-ion activas. Paneles sin generación. SOC monitorizado.'],
+  m:['rgba(255,184,0,0.05)','rgba(255,184,0,0.25)','var(--am)','⬆ MANIOBRA — Motores iónicos Hall activos. ADCS en modo control de empuje.'],
+  t:['rgba(255,184,0,0.05)','rgba(255,184,0,0.25)','var(--am)','↔ ESTACIÓN N/S — Corrección de inclinación orbital. Propulsión 0.8 m/s delta-v.'],
+};
+function changeModeOverlay(v){
+  const [bg,border,col,msg]=MODES_OV[v];
+  const el=document.getElementById('mode-info-mod');
+  el.style.background=bg; el.style.border=`1px solid ${border}`; el.style.color=col; el.textContent=msg;
+}
+
+const ASM_STEPS_MOD=[
+  ['Estructura Primaria CFRP/Al7075','Chasis 600×600×800 mm — verificación dimensional y torque'],
+  ['EPS — Paneles GaAs + Baterías Li-ion','Integración PCU, montaje SADM y conexiones bus 28V'],
+  ['OBC — Computador LEON3 Rad-Hard','Instalación, prueba arranque RTEMS, software de vuelo'],
+  ['ADCS — Ruedas de reacción + Star Trackers','Calibración ruedas, alineación ST, prueba magnetorques'],
+  ['Propulsión — Motores Hall SPT-100','Montaje motores, carga xenón (120 kg), leak test'],
+  ['Payload RF — Transpondedores Ku/Ka','Instalación TWTAs, prueba RF completa, verificación canales'],
+  ['Antena Reflectora 2.4m + TT&C','Integración antena Ku/Ka, feed, mecanismo despliegue'],
+  ['MLI + Sistema Térmico','Kapton 25 capas, heat pipes, heaters, sensores PT1000'],
+  ['Pruebas Funcionales (TVAC/Vibración)','Cámara térmica-vacío 15 días + vibración 6g (ECSS)'],
+  ['Encapsulación en Fairing Ariane 6','Integración adaptador, hermeticidad verificada'],
+];
+let asmRunMod=false, asmStepMod=0;
+function renderAsmMod(done){
+  const c=document.getElementById('asm-steps-mod');if(!c)return;
+  c.innerHTML='';
+  ASM_STEPS_MOD.forEach(([n,d],i)=>{
+    const s=i<done?'done':i===done?'active':'';
+    const ic=i<done?'✓':i===done?'▶':(i+1);
+    const ns=i<done?'done':i===done?'active':'';
+    c.innerHTML+=`<div class="asm-step ${s}"><div class="asm-num ${ns}">${ic}</div><div><div class="asm-title">${n}</div><div class="asm-detail">${d}</div></div></div>`;
+  });
+}
+function startAsmMod(){
+  if(asmRunMod)return; asmRunMod=true;
+  document.getElementById('asm-btn-mod').textContent='⏳ PROCESANDO...';
+  asmStepMod=0;
+  function doStep(){
+    renderAsmMod(asmStepMod);
+    const pct=Math.round((asmStepMod+1)/ASM_STEPS_MOD.length*100);
+    document.getElementById('asm-bar-mod').style.width=pct+'%';
+    document.getElementById('asm-pct-mod').textContent=pct+'%';
+    if(asmStepMod===5){const al=document.getElementById('asm-alert-mod');al.style.display='block';setTimeout(()=>al.style.display='none',3500);}
+    asmStepMod++;
+    if(asmStepMod<=ASM_STEPS_MOD.length){setTimeout(doStep,900);}
+    else{
+      const btn=document.getElementById('asm-btn-mod');
+      btn.textContent='✓ INTEGRACIÓN COMPLETA';
+      btn.style.background='rgba(0,255,136,0.07)';
+      btn.style.borderColor='var(--gr)';
+      btn.style.color='var(--gr)';
+    }
+  }
+  doStep();
+}
+
+// ════════════════════════════════════
+//  LINK BUDGET CALCULATOR
+// ════════════════════════════════════
+let lkFreqMod=14.25, lkRngMod=37500, lkEirpMod=80;
+function calcLinkMod(f,r,e){
+  if(f!==null){lkFreqMod=f; const el=document.getElementById('freq-v-mod'); if(el)el.textContent=f.toFixed(2);}
+  if(r!==null){lkRngMod=r; const el=document.getElementById('rng-v-mod'); if(el)el.textContent=r.toLocaleString();}
+  if(e!==null){lkEirpMod=e; const el=document.getElementById('eirp-v-mod'); if(el)el.textContent=e.toFixed(1);}
+  const fsl=20*Math.log10(lkRngMod)+20*Math.log10(lkFreqMod)+92.45;
+  const cn0=lkEirpMod-fsl-2.1-.3-.2+3;
+  const mrg=cn0-65.8;
+  const fslEl=document.getElementById('lb-fsl-mod');
+  const cn0El=document.getElementById('lb-cn0-mod');
+  const mrgEl=document.getElementById('lb-mrg-mod');
+  if(fslEl) fslEl.textContent='−'+fsl.toFixed(1)+' dB';
+  if(cn0El){ cn0El.textContent=cn0.toFixed(1)+' dBHz'; cn0El.style.color=cn0>70?'var(--gr)':'var(--am)';}
+  if(mrgEl){ const ok=mrg>4; mrgEl.textContent=mrg.toFixed(1)+' dB '+(ok?'✓':'⚠'); mrgEl.style.color=ok?'var(--gr)':'var(--am)';}
+}
+
+const PARTS = {
+  'solar-panel':{name:'Paneles Solares — Solar Array Assembly',code:'EPS-SA-001',badge:'SAa / SAb',color:'#3060C0',desc:'Dos alas de paneles solares de triple unión de arseniuro de galio (GaAs-TJ) con eficiencia del 32%. Desplegados automáticamente a los 15 minutos post-separación. Generan la energía eléctrica necesaria para todos los subsistemas y la carga útil. Orientados perpendiculares al vector solar mediante el mecanismo SADM (Solar Array Drive Mechanism).',specs:[['Tipo celda','GaAs Triple-Junc.'],['Eficiencia','32.1% EOL'],['Potencia BOL','12.5 kW'],['Potencia EOL','10.8 kW'],['Área total','28.5 m²'],['Envergadura','32.4 m'],['Mecanismo','SADM ±180°'],['Voltaje bus','28 V reg.']]},
+  'antenna':{name:'Antena Reflectora Parabólica',code:'RF-ANT-001',badge:'Ku/Ka 2.4m',color:'#7799AA',desc:'Antena de apertura de 2.4 m en banda Ku para comunicaciones de alta capacidad y 1.2 m en banda Ka para broadband. Utiliza un reflector offset con feed de bocina corrugada de alta eficiencia. Proporciona una ganancia de hasta 52 dBi en el haz principal, permitiendo coberturas dirigidas o footprints de zona amplia mediante múltiples haces.',specs:[['Diámetro Ku','2.4 metros'],['Diámetro Ka','1.2 metros'],['Ganancia','52 dBi'],['EIRP','52.4 dBW'],['Frecuencia UL','14.0–14.5 GHz'],['Frecuencia DL','10.7–12.75 GHz'],['Polarización','LHCP / RHCP'],['Apuntamiento','±10° E/W-N/S']]},
+  'ttc':{name:'Sistema TT&C — Telemetría, Telecomando y Control',code:'TTC-SYS-001',badge:'S-Band 2 GHz',color:'#44CC88',desc:'Sistema omnidireccional de Telemetría, Telecomando y Control (TT&C) en banda S. Garantiza el contacto continuo con las estaciones de tierra independientemente de la actitud del satélite. Transmite telemetría de todos los subsistemas a 32 kbps y recibe comandos a 2 kbps con codificación Reed-Solomon para corrección de errores.',specs:[['Banda','S-Band (2 GHz)'],['TX frecuencia','2.200 GHz'],['RX frecuencia','2.025 GHz'],['TX potencia','5 W'],['Data rate TM','32 kbps'],['Data rate TC','2 kbps'],['Código error','Reed-Solomon'],['Antenas','2 omnidirec.']]},
+  'obc':{name:'Computador de Abordo (OBC)',code:'DH-OBC-001',badge:'LEON3 Rad-Hard',color:'#88BBDD',desc:'El cerebro del satélite. Procesador LEON3 tolerante a radiación espacial a 400 MHz que gestiona todos los subsistemas, ejecuta el software de vuelo, procesa los comandos recibidos del TT&C y genera la telemetría de housekeeping. Arquitectura redundante (nominal + backup) con EDAC en memoria para tolerar bit-flips de rayos cósmicos.',specs:[['Procesador','LEON3 Rad-Hard'],['Velocidad','400 MHz'],['RAM','512 MB EDAC'],['Almacen.','4 GB NAND'],['OS','RTEMS Real-Time'],['Redundancia','Cold spare'],['MTBF','>200,000 h'],['Consumo','8 W nominal']]},
+  'eps':{name:'Sistema de Potencia Eléctrica (EPS/PCU)',code:'EPS-PCU-001',badge:'12.5 kW',color:'#8888CC',desc:'El sistema de potencia eléctrica regula y distribuye energía a todos los subsistemas. La Unidad de Control de Potencia (PCU) gestiona la conversión de los paneles solares al bus de 28V regulado, controla la carga y descarga de las baterías durante eclipses y protege contra cortocircuitos con conmutadores pirotécnicos.',specs:[['Bus voltaje','28 V regulado'],['Potencia BOL','12.5 kW'],['Potencia EOL','10.8 kW'],['Baterías','Li-ion 200 Ah'],['Eclipse dur.','72 min máx.'],['Reg. tipo','MPPT + BCR'],['Eficiencia PCU','94%'],['Protección','Fusibles & SW']]},
+  'adcs':{name:'Control de Actitud y Órbita (ADCS)',code:'ADCS-RW-001',badge:'Ruedas de Reacción',color:'#7799BB',desc:'El ADCS mantiene la orientación precisa del satélite en el espacio tridimensional. Usa ruedas de reacción en configuración piramidal para control de tres ejes sin consumo de propelente. Los magnetorques interactúan con el campo magnético terrestre para desaturar las ruedas. El star tracker mide la actitud con precisión de arco-segundo.',specs:[['Ruedas','4× RW en pirámide'],['Momento angular','4 N·m·s/rueda'],['Precisión apunt.','0.01° (3σ)'],['Estabilidad','0.001°/s'],['Star trackers','2× ST (redund.)'],['Magnetorques','3× MAG 10 A·m²'],['Giroscopios','6× fibra óptica'],['Modo','3-axis stabilized']]},
+  'star-tracker':{name:'Star Tracker — Sensor Estelar',code:'ADCS-ST-001',badge:'Precisión arc-seg',color:'#6666AA',desc:'El star tracker es el sensor de actitud más preciso a bordo. Identifica constelaciones estelares en tiempo real y calcula la orientación absoluta del satélite con precisión de arco-segundo (0.001°). Opera en modo autónomo capturando imágenes del firmamento a 4 Hz, comparando patrones estelares con un catálogo de 120,000 estrellas almacenado en su procesador interno.',specs:[['Precisión','< 2 arc-seg (3σ)'],['FOV','16° × 16°'],['Frame rate','4 Hz'],['Catálogo','120,000 estrellas'],['Magnitud límite','Mv = 7.0'],['Peso','0.85 kg'],['Consumo','4 W'],['Operación','-20°C a +60°C']]},
+  'transponder':{name:'Carga Útil RF — Transpondedores Ku/Ka',code:'PL-XPDR-001',badge:'48× 36 MHz BW',color:'#AABB66',desc:'El corazón comercial del satélite. 48 transpondedores en banda Ku de 36 MHz de ancho de banda cada uno, amplificados por Tubos de Onda Viajera (TWTA) de 150W. Complementado con 12 transpondedores Ka-Band de alta potencia para banda ancha. Permite servicios de broadcasting TV-DTH, VSAT empresarial, internet satelital, y enlaces troncales.',specs:[['Transpondedores','48× Ku + 12× Ka'],['Ancho banda','36 MHz / canal'],['Amplificadores','TWTA 150W'],['Potencia total','7.2 kW RF'],['EIRP zona A','52.4 dBW'],['Flexibilidad','Full mesh capable'],['Capacidad','48 Gbps total'],['Vida TWTA','> 15 años']]},
+  'battery':{name:'Batería de Litio-Ion',code:'EPS-BAT-001',badge:'Li-ion 200 Ah',color:'#44AA66',desc:'Sistema de almacenamiento de energía de alta densidad basado en celdas de Litio-Ion especiales para aplicaciones espaciales. Dimensionada para alimentar todos los subsistemas esenciales durante los eclipses geostacionarios (máximo 72 minutos/año durante equinoccios). Con gestión térmica activa mediante heat pipes para mantener temperatura entre 10°C y 25°C.',specs:[['Tecnología','Li-ion espacial'],['Capacidad','200 Ah'],['Voltaje nominal','28 V'],['Energía total','5,600 Wh'],['DOD máximo','35%'],['Ciclos diseño','> 2,000'],['Temperatura op.','10°C a 25°C'],['Gestión','BAT + BMS dual']]},
+  'propulsion':{name:'Sistema de Propulsión Iónica Hall-Effect',code:'PROP-HET-001',badge:'SPT-100 ×4',color:'#CC5544',desc:'Cuatro motores de efecto Hall (SPT-100) de alta eficiencia específica (Isp ≈ 1,600 s) para maniobras de corrección orbital y mantenimiento de estación (N/S y E/W). Utilizan xenón como propelente ionizado, consumiendo apenas 72 kg/año para mantener la posición orbital. El almacenamiento de xenón (120 kg inicial) determina en gran medida la vida útil del satélite.',specs:[['Tipo','Hall-effect SPT-100'],['Cantidad','4 motores'],['Empuje','83 mN/motor'],['Isp','1,600 s'],['Potencia','4.5 kW/motor'],['Propelente','Xenón (Xe)'],['Carga inicial','120 kg Xe'],['Vida útil','> 15 años']]},
+  'mli':{name:'Manta de Aislamiento Multi-Capa (MLI)',code:'THERM-MLI-001',badge:'Kapton 25 capas',color:'#C8A820',desc:'El control térmico pasivo es crítico en el entorno espacial, donde las temperaturas oscilan entre −180°C (sombra) y +120°C (sol directo). La manta MLI consiste en 25 capas alternadas de Kapton metalizado y espaciadores de red de Dacron, creando un aislamiento de baja conductancia. Cubre el 92% del exterior del bus para mantener los componentes internos entre −10°C y +50°C.',specs:[['Capas','25 (Kapton/Dacron)'],['Material','Kapton 12µm Al'],['Cobertura','92% del bus'],['Emisividad','ε = 0.04'],['Conductancia','< 0.5 W/m²·K'],['Rango temp.','−180°C a +120°C'],['Espesor total','~20 mm'],['Radiadores','Ammonia heat pipes']]},
+  'thermal':{name:'Radiador Térmico — Heat Pipes de Amoniaco',code:'THERM-RAD-001',badge:'Active Thermal Ctrl',color:'#5577AA',desc:'El control térmico activo utiliza heat pipes llenos de amoniaco para transportar el calor disipado por los componentes electrónicos hacia los paneles radiadores en las caras Norte y Sur del satélite. Estas caras nunca reciben radiación solar directa en órbita GEO, constituyendo la superficie de rechazo de calor ideal. Los heat pipes variables (VCHPs) ajustan automáticamente el flujo térmico.',specs:[['Tipo','Heat pipes NH₃'],['Potencia disipada','2.8 kW'],['Área radiador','4.2 m² ×2'],['Temperatura rad.','−10°C a +40°C'],['Fluido','Amoniaco puro'],['Control','VCHP automático'],['Heaters','Cartridge 28V'],['Sensores','PT1000 ×32']]},
+  'main-bus':{name:'Bus Principal — Estructura Primaria',code:'STRUCT-BUS-001',badge:'CFRP / Al7075',color:'#224466',desc:'La estructura primaria del satélite es el esqueleto mecánico que soporta todos los subsistemas y transfiere las cargas de lanzamiento hacia el lanzador. Fabricada en fibra de carbono reforzada (CFRP) con frames de aluminio 7075, ofrece altísima rigidez específica con mínima masa. Debe soportar cargas de hasta 6g durante el lanzamiento y mantener estabilidad dimensional en el entorno espacial.',specs:[['Material','CFRP + Al7075'],['Dimensiones','600×600×800 mm'],['Masa estructura','380 kg'],['Rigidez freq.','> 35 Hz (lateral)'],['Carga diseño','6g × 1.25 FS'],['Panel solar if.','SADM dual'],['Sep. mecanismo','Marman clamp'],['MAIT','ISO 7 sala limpia']]}
+};
+
+let selPart = null;
+function selectPart(id){
+  if(selPart){const prev=document.getElementById('sp-'+getSvgId(selPart));if(prev)prev.classList.remove('selected');}
+  const p=PARTS[id];if(!p)return;
+  selPart=id;
+  const svgId=getSvgId(id);
+  const el=document.getElementById('sp-'+svgId);if(el)el.classList.add('selected');
+  const badge=document.getElementById('part-badge');
+  badge.textContent=p.badge;
+  badge.style.background=p.color+'22';
+  badge.style.borderColor=p.color+'55';
+  badge.style.color=p.color;
+  const specsHtml=p.specs.map(([l,v])=>`<div class="spec-item"><div class="spec-lbl">${l}</div><div class="spec-val" style="color:${p.color}">${v}</div></div>`).join('');
+  document.getElementById('part-info').innerHTML=`<div class="part-card"><div class="part-name" style="color:${p.color}">${p.name}</div><div class="part-code">${p.code}</div><div class="part-desc">${p.desc}</div><div class="spec-grid">${specsHtml}</div></div>`;
+}
+function getSvgId(id){
+  const m={'solar-panel':'left','antenna':'antenna','ttc':'ttc','obc':'obc','eps':'eps','adcs':'adcs','star-tracker':'star','transponder':'trans','battery':'bat','propulsion':'prop','mli':'mli','thermal':'thermal','main-bus':'bus'};
+  return m[id]||id;
+}
+
+// ════════════════════════════════════
+//  RED TELECOM — NETWORK CANVAS
+// ════════════════════════════════════
+function drawNetworkMod(){
+  const cv=document.getElementById('net-canvas');if(!cv)return;
+  cv.width=cv.offsetWidth||900;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'rgba(1,6,18,.97)');bg.addColorStop(1,'rgba(0,3,10,.99)');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(0,229,255,.025)';ctx.lineWidth=.5;
+  for(let i=1;i<8;i++){ctx.beginPath();ctx.moveTo(0,H*i/8);ctx.lineTo(W,H*i/8);ctx.stroke();}
+  for(let i=1;i<12;i++){ctx.beginPath();ctx.moveTo(W*i/12,0);ctx.lineTo(W*i/12,H);ctx.stroke();}
+
+  function box(x,y,w,h,lbl,sub,bc,tc){
+    ctx.fillStyle=bc;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,3);ctx.fill();
+    ctx.strokeStyle=tc+'44';ctx.lineWidth=.8;ctx.stroke();
+    ctx.font='bold 9px Courier New';ctx.fillStyle=tc;ctx.textAlign='center';
+    ctx.fillText(lbl,x,y+(sub?-3:4));
+    if(sub){ctx.font='7px Courier New';ctx.fillStyle=tc+'88';ctx.fillText(sub,x,y+8);}
+  }
+  function link(x1,y1,x2,y2,col,dsh,lbl){
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
+    ctx.strokeStyle=col;ctx.lineWidth=1.1;ctx.setLineDash(dsh?[3,5]:[]);ctx.stroke();ctx.setLineDash([]);
+    if(lbl){const mx=(x1+x2)/2,my=(y1+y2)/2;ctx.font='7px Courier New';ctx.fillStyle=col+'BB';ctx.textAlign='center';ctx.fillText(lbl,mx,my-4);}
+    const ang=Math.atan2(y2-y1,x2-x1);
+    const mx=(x1+x2)/2,my2=(y1+y2)/2;
+    ctx.beginPath();ctx.moveTo(mx+9*Math.cos(ang-.5),my2+9*Math.sin(ang-.5));ctx.lineTo(mx+13*Math.cos(ang),my2+13*Math.sin(ang));ctx.lineTo(mx+9*Math.cos(ang+.5),my2+9*Math.sin(ang+.5));
+    ctx.strokeStyle=col;ctx.lineWidth=1;ctx.stroke();
+  }
+  const sy=42,sx=W/2;
+  box(sx,sy,130,30,'SATCOM-X1 GEO','Ku/Ka — 35,786 km','rgba(0,30,60,.95)','#00E5FF');
+  ctx.fillStyle='rgba(30,74,176,.4)';ctx.fillRect(sx-110,sy-7,30,14);ctx.fillRect(sx+80,sy-7,30,14);
+  ctx.strokeStyle='rgba(50,90,200,.5)';ctx.lineWidth=.5;ctx.strokeRect(sx-110,sy-7,30,14);ctx.strokeRect(sx+80,sy-7,30,14);
+  const gx=W*.14,gy=H*.45;
+  box(gx,gy,95,26,'Gateway','Uplink 14 GHz','rgba(0,24,14,.95)','#00FF88');
+  const tx=W*.86,ty=H*.45;
+  box(tx,ty,80,26,'TT&C','S-Band 2GHz','rgba(0,24,14,.95)','#00FF88');
+  const nx=W*.5,ny=H*.48;
+  box(nx,ny,80,24,'NOC','Ops Center','rgba(18,6,32,.95)','#B060FF');
+  const u1x=W*.07,u2x=W*.27,u3x=W*.5,u4x=W*.72,u5x=W*.92,uy=H*.82;
+  box(u1x,uy,72,22,'Usuarios','VSAT/USAT','rgba(30,20,0,.95)','#FFB800');
+  box(u2x,uy,72,22,'Broadcast','TV-DTH DTH','rgba(30,20,0,.95)','#FFB800');
+  box(u3x,uy,72,22,'Marítimo','L-Band VSAT','rgba(30,20,0,.95)','#FFB800');
+  box(u4x,uy,72,22,'Enterprise','IP Trunk','rgba(30,20,0,.95)','#FFB800');
+  box(u5x,uy,72,22,'Gobierno','X-Band','rgba(30,20,0,.95)','#FFB800');
+  link(gx+47,gy-10,sx-40,sy+15,'#00E5FF',false,'14 GHz ↑');
+  link(sx+40,sy+15,tx-40,ty-10,'#00FF88',false,'TT&C 2GHz');
+  link(sx,sy+15,u1x,uy-11,'#FFB800');link(sx,sy+15,u2x,uy-11,'#FFB800');link(sx,sy+15,u3x,uy-11,'#FFB800');link(sx,sy+15,u4x,uy-11,'#FFB800');link(sx,sy+15,u5x,uy-11,'#FFB800');
+  link(gx+47,gy+8,nx-40,ny-5,'#B060FF',true,'IP');link(tx-40,ty+5,nx+40,ny-5,'#B060FF',true,'IP');link(nx,ny+12,u3x,uy-11,'#5A4A7A',true);
+  link(u1x+36,uy,u2x-36,uy,'rgba(100,100,100,.3)',true);link(u2x+36,uy,u3x-36,uy,'rgba(100,100,100,.3)',true);link(u3x+36,uy,u4x-36,uy,'rgba(100,100,100,.3)',true);link(u4x+36,uy,u5x-36,uy,'rgba(100,100,100,.3)',true);
+  ctx.font='8px Courier New';ctx.fillStyle='rgba(255,184,0,.5)';ctx.textAlign='center';ctx.fillText('Downlink 12 GHz ↓',sx,H*.62);
+  ctx.fillStyle='rgba(0,229,255,.4)';ctx.fillText('Latencia: ~240 ms',sx,H*.62+14);
+  const ex=W*.5,eyr=H*.2;
+  ctx.beginPath();ctx.arc(ex,eyr,18,0,2*Math.PI);
+  const ef=ctx.createRadialGradient(ex-5,eyr-5,0,ex,eyr,18);
+  ef.addColorStop(0,'#1E6FCC');ef.addColorStop(1,'#082A6A');
+  ctx.fillStyle=ef;ctx.fill();
+  ctx.fillStyle='rgba(30,165,80,.3)';
+  ctx.beginPath();ctx.ellipse(ex-5,eyr-5,10,7,.3,0,2*Math.PI);ctx.fill();
+  ctx.beginPath();ctx.ellipse(ex+4,eyr+3,7,10,-.2,0,2*Math.PI);ctx.fill();
+  ctx.strokeStyle='rgba(80,150,255,.25)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(ex,eyr,20,0,2*Math.PI);ctx.stroke();
+}
+
+// ════════════════════════════════════
+//  TELEMETRÍA EN VIVO
+// ════════════════════════════════════
+const TEL_bufs = {alt:[],spd:[],pwr:[],tmp:[]};
+const TEL_bColors = {alt:'#00E5FF',spd:'#FFB800',pwr:'#00FF88',tmp:'#FF6644'};
+
+function drawMiniChartMod(id,buf,col){
+  const cv=document.getElementById(id);if(!cv)return;
+  const ctx=cv.getContext('2d');
+  cv.width=cv.parentElement.offsetWidth||260;cv.height=28;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if(buf.length<2)return;
+  const mn=Math.min(...buf),mx=Math.max(...buf),rng=mx-mn||.1;
+  ctx.beginPath();
+  buf.forEach((v,i)=>{const x=i/(buf.length-1)*cv.width,y=cv.height-((v-mn)/rng)*(cv.height-4)-2;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.strokeStyle=col;ctx.lineWidth=1.3;ctx.stroke();
+  const lg=ctx.createLinearGradient(0,0,0,cv.height);
+  lg.addColorStop(0,col+'44');lg.addColorStop(1,'transparent');
+  ctx.lineTo(cv.width,cv.height);ctx.lineTo(0,cv.height);ctx.closePath();ctx.fillStyle=lg;ctx.fill();
+}
+
+function updateTelemetryMod(){
+  const pwr=10.8+(Math.random()-.5)*.3;
+  const tmp=24+(Math.random()-.5)*2;
+  const bat=85+(Math.random()-.5)*4;
+  const eirp=52.4+(Math.random()-.5)*.3;
+  const altV=35786+(Math.random()-.5)*.5;
+  const spdV=3.07+(Math.random()-.5)*.003;
+
+  const el=id=>document.getElementById(id);
+  if(el('t-pwr')) el('t-pwr').textContent=pwr.toFixed(2);
+  if(el('t-tmp')) el('t-tmp').textContent=(tmp>=0?'+':'')+tmp.toFixed(1);
+  if(el('t-bat')) el('t-bat').textContent=Math.round(bat);
+  if(el('t-eirp')) el('t-eirp').textContent=eirp.toFixed(1);
+  if(el('bat-bar')){ el('bat-bar').style.width=bat.toFixed(0)+'%'; el('bat-bar').style.background=bat>60?'var(--gr)':bat>30?'var(--am)':'var(--rd)'; }
+
+  TEL_bufs.alt.push(altV);TEL_bufs.spd.push(spdV);TEL_bufs.pwr.push(pwr);TEL_bufs.tmp.push(tmp);
+  Object.keys(TEL_bufs).forEach(k=>{if(TEL_bufs[k].length>50)TEL_bufs[k].shift();});
+  drawMiniChartMod('mc-alt',TEL_bufs.alt,TEL_bColors.alt);
+  drawMiniChartMod('mc-spd',TEL_bufs.spd,TEL_bColors.spd);
+  drawMiniChartMod('mc-pwr',TEL_bufs.pwr,TEL_bColors.pwr);
+  drawMiniChartMod('mc-tmp',TEL_bufs.tmp,TEL_bColors.tmp);
+}
+setInterval(updateTelemetryMod, 1500);
+updateTelemetryMod();
+</script>
+</body>
+</html>
